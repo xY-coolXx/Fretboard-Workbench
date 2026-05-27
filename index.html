@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fretboard — Note Map</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>FRETBOARD <span>// 6-string GTR note map</span></h1>
+</header>
+
+<div class="controls">
+  <section class="control-section">
+    <div class="controls-label">Tuning preset</div>
+    <div class="preset-row" id="presetRow"></div>
+    <div class="tuning-readout" id="tuningReadout"></div>
+  </section>
+
+  <section class="control-section">
+    <div class="controls-label">Per-string tuning &mdash; manual offset from standard</div>
+    <div class="manual-row">
+      <div class="string-controls" id="stringControls"></div>
+      <div class="utility-controls">
+        <div class="acc-toggle">
+          <button class="acc-btn active" id="btn-sharp" data-mode="sharp" title="S">♯</button>
+          <div class="acc-divider"></div>
+          <button class="acc-btn" id="btn-flat" data-mode="flat" title="F">♭</button>
+        </div>
+        <button class="reset-all" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="control-section">
+    <div class="controls-label">Scale highlight</div>
+    <div class="scale-row">
+      <select class="select-input" id="scaleRoot"></select>
+      <select class="select-input" id="scaleType"></select>
+      <button class="reset-all toggle-btn" id="scaleToggle">Scale Off</button>
+      <div class="scale-readout" id="scaleReadout"></div>
+    </div>
+  </section>
+</div>
+
+<div class="chord-bar" id="chordBar">
+  <label class="chord-mode-toggle">
+    <input type="checkbox" id="chordModeCheck">
+    <span class="chord-toggle-track"></span>
+    <span class="chord-toggle-label">Chord mode</span>
+  </label>
+  <span class="chord-info" id="chordInfo">Click any note to play it</span>
+  <button class="play-chord-btn" id="playChordBtn" disabled>▶ Play</button>
+  <button class="play-chord-btn" id="holdBtn">Hold Off</button>
+  <button class="play-chord-btn" id="releaseAllBtn" disabled>Release All</button>
+  <button class="play-chord-btn save-chord-btn" id="saveChordBtn" disabled>Save</button>
+  <button class="play-chord-btn" id="exportCurrentTabBtn" disabled>Tab</button>
+  <button class="clear-chord-btn" id="clearChordBtn" disabled>Clear</button>
+</div>
+
+<div class="divider"></div>
+
+<div class="main-workspace">
+  <div class="fretboard-wrap">
+    <div class="fretboard" id="fretboard"></div>
+    <div class="memory-lane" id="memoryLane"></div>
+  </div>
+  <aside class="inspector" id="inspector"></aside>
+</div>
+
+<div class="divider"></div>
+
+<div class="legend">
+  <div class="legend-item">
+    <span class="legend-chip" style="color:#e8e0d0; border-color:#3a3a3a; background:#1e1e1e;">A</span>
+    Natural
+  </div>
+  <div class="legend-item">
+    <span class="legend-chip" style="color:#7ab8e8; border-color:#274560; background:#0d1f2e;" id="legend-acc">A♯</span>
+    Accidental
+  </div>
+  <div class="legend-item">
+    <span class="legend-chip" style="color:#0e0e0e; border-color:#d4a017; background:#d4a017;">E</span>
+    Open-string octave repeat
+  </div>
+  <div class="legend-item">
+    <span class="legend-chip" style="color:#7edb82; border-color:#315d34; background:#102310;">G</span>
+    Scale tone
+  </div>
+  <div class="legend-item">
+    <span class="legend-chip" style="color:#d4a017; border-color:#d4a017; background:#2a1c04;">C</span>
+    Scale root
+  </div>
+</div>
+
+<div class="shortcut-hint">Shortcuts: C chord mode // Space play chord // M save // Esc clear // H hold // S sharps // F flats</div>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
