@@ -20,16 +20,16 @@
   </section>
 
   <section class="control-section">
-    <div class="controls-label">Per-string tuning &mdash; manual offset from standard</div>
+    <div class="controls-label">Per-string tuning — manual offset from standard</div>
     <div class="manual-row">
       <div class="string-controls" id="stringControls"></div>
       <div class="utility-controls">
-        <div class="acc-toggle">
-          <button class="acc-btn active" id="btn-sharp" data-mode="sharp" title="S">♯</button>
+        <div class="acc-toggle" role="group" aria-label="Accidental display">
+          <button class="acc-btn active" id="btn-sharp" type="button" data-mode="sharp" title="S" aria-pressed="true">♯</button>
           <div class="acc-divider"></div>
-          <button class="acc-btn" id="btn-flat" data-mode="flat" title="F">♭</button>
+          <button class="acc-btn" id="btn-flat" type="button" data-mode="flat" title="F" aria-pressed="false">♭</button>
         </div>
-        <button class="reset-all" onclick="resetAll()">Reset All</button>
+        <button class="reset-all" id="resetAllBtn" type="button">Reset All</button>
       </div>
     </div>
   </section>
@@ -37,9 +37,9 @@
   <section class="control-section">
     <div class="controls-label">Scale highlight</div>
     <div class="scale-row">
-      <select class="select-input" id="scaleRoot"></select>
-      <select class="select-input" id="scaleType"></select>
-      <button class="reset-all toggle-btn" id="scaleToggle">Scale Off</button>
+      <select class="select-input" id="scaleRoot" aria-label="Scale root"></select>
+      <select class="select-input" id="scaleType" aria-label="Scale type"></select>
+      <button class="reset-all toggle-btn" id="scaleToggle" type="button" aria-pressed="false">Scale Off</button>
       <div class="scale-readout" id="scaleReadout"></div>
     </div>
   </section>
@@ -52,12 +52,12 @@
     <span class="chord-toggle-label">Chord mode</span>
   </label>
   <span class="chord-info" id="chordInfo">Click any note to play it</span>
-  <button class="play-chord-btn" id="playChordBtn" disabled>▶ Play</button>
-  <button class="play-chord-btn" id="holdBtn">Hold Off</button>
-  <button class="play-chord-btn" id="releaseAllBtn" disabled>Release All</button>
-  <button class="play-chord-btn save-chord-btn" id="saveChordBtn" disabled>Save</button>
-  <button class="play-chord-btn" id="exportCurrentTabBtn" disabled>Tab</button>
-  <button class="clear-chord-btn" id="clearChordBtn" disabled>Clear</button>
+  <button class="play-chord-btn" id="playChordBtn" type="button" disabled>▶ Play</button>
+  <button class="play-chord-btn" id="holdBtn" type="button" aria-pressed="false">Hold Off</button>
+  <button class="play-chord-btn" id="releaseAllBtn" type="button" disabled>Release All</button>
+  <button class="play-chord-btn save-chord-btn" id="saveChordBtn" type="button" disabled>Save</button>
+  <button class="play-chord-btn" id="exportCurrentTabBtn" type="button" disabled>Tab</button>
+  <button class="clear-chord-btn" id="clearChordBtn" type="button" disabled>Clear</button>
 </div>
 
 <div class="divider"></div>
@@ -97,6 +97,6 @@
 
 <div class="shortcut-hint">Shortcuts: C chord mode // Space play chord // M save // Esc clear // H hold // S sharps // F flats</div>
 
-<script src="js/app.js" defer></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -17,8 +17,8 @@
     --scale: #7edb82;
     --scale-bg: #102310;
     --root-bg: #2a1c04;
-    --dim: #555;
-    --label: #888;
+    --dim: #707070;
+    --label: #a6a6a6;
     --marker-dot: #505050;
   }
 
@@ -735,6 +735,62 @@
 
   .detail-main strong { color: var(--open-note); font-weight: 600; }
   .detail-sub { color: var(--label); font-size: 0.65rem; line-height: 1.5; margin-top: 4px; }
+
+  .scale-world-list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .scale-world-row {
+    display: grid;
+    gap: 2px;
+    padding: 7px 8px;
+    background: rgba(16, 35, 16, 0.34);
+    border: 1px solid rgba(126, 219, 130, 0.18);
+    border-radius: 4px;
+  }
+
+  .scale-world-row span {
+    color: var(--scale);
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .scale-world-row small {
+    color: var(--label);
+    font-size: 0.6rem;
+    line-height: 1.4;
+  }
+
+  .color-map-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+  }
+
+  .color-map-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--natural);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+
+  .color-map-chip {
+    width: 18px;
+    height: 8px;
+    border-radius: 999px;
+    border: 1px solid;
+    flex: 0 0 auto;
+  }
+
+  .color-map-chip.int-root { background: var(--open-note); border-color: var(--open-note); }
+  .color-map-chip.int-third { background: #8ec6f0; border-color: #315b80; }
+  .color-map-chip.int-fifth { background: #ddd; border-color: #666; }
+  .color-map-chip.int-seventh { background: #7edb82; border-color: #315d34; }
+  .color-map-chip.int-tension { background: #c3a4ff; border-color: #6c4aa0; }
+  .color-map-chip.int-altered { background: #e59a82; border-color: #9a4b36; }
 
   .memory-lane {
     display: flex;
