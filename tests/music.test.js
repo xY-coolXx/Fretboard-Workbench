@@ -46,7 +46,7 @@ describe('chord analysis', () => {
 
   it('keeps chord template qualities data-driven', () => {
     assert.equal(chordQualityFromIntervals([0, 3, 6, 10]), 'm7♭5');
-    assert.equal(chordQualityFromIntervals([0, 4, 7, 10, 6]), '7[#11]');
+    assert.equal(chordQualityFromIntervals([0, 4, 7, 10, 6]), '7[♯11]');
   });
 });
 

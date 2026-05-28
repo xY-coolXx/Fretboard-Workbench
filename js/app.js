@@ -268,6 +268,7 @@ function updateScaleControls() {
 
 function buildFretboard() {
   els.fretboard.innerHTML = '';
+  els.fretboard.style.setProperty('--fret-count', state.frets);
   const analysis = analyzeChord();
 
   appendCell(els.fretboard, 'fret-num-cell', '');

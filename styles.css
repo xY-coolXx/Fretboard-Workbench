@@ -271,8 +271,8 @@
 
   .fretboard {
     display: grid;
-    grid-template-columns: 48px 60px repeat(12, minmax(54px, 1fr));
-    min-width: 780px;
+    grid-template-columns: 48px 60px repeat(var(--fret-count, 12), minmax(54px, 1fr));
+    min-width: calc(108px + (var(--fret-count, 12) * 54px));
     position: relative;
   }
 
