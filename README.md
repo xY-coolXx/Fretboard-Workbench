@@ -1,2 +1,2 @@
-# FRETBOARD // 6-string GTR Note Map
+# FRETBOARD COMPOSER WORKBENCH
 A compositional tool for navigating the 6-string guitar fretboard.
