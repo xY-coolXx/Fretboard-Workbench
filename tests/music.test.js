@@ -81,10 +81,24 @@ describe('guitar voicing finder', () => {
     assert.deepEqual(parsed.pcs, [1, 5, 8, 0]);
   });
 
+  it('reports unparsed pitch input tokens', () => {
+    const parsed = parsePitchCollection('not-a-note ??');
+
+    assert.deepEqual(parsed.pcs, []);
+    assert.deepEqual(parsed.invalidTokens, ['not-a-note', '??']);
+  });
+
   it('finds playable voicings for a C major triad', () => {
     const voicings = findGuitarVoicings([0, 4, 7], { detune: STANDARD_DETUNE });
 
     assert.ok(voicings.length > 0);
+    assert.ok(voicings.every((voicing) => voicing.span <= 4));
+  });
+
+  it('keeps dense 24-fret searches constrained to playable spans', () => {
+    const voicings = findGuitarVoicings([0, 2, 4, 6, 7, 9], { detune: STANDARD_DETUNE, fretCount: 24 });
+
+    assert.ok(voicings.length <= 10);
     assert.ok(voicings.every((voicing) => voicing.span <= 4));
   });
 });

@@ -29,17 +29,23 @@ export function parsePitchCollection(text, accidental = 'sharp') {
   const tokens = cleaned.split(/[\s,;|]+/).map((token) => token.trim()).filter(Boolean);
   const pcs = [];
   const labels = [];
+  const invalidTokens = [];
   tokens.forEach((token) => {
     const match = token.match(/^([A-Ga-g])([#b]?)(-?\d+)?$/);
-    if (!match) return;
+    if (!match) {
+      invalidTokens.push(token);
+      return;
+    }
     const key = (match[1] + (match[2] || '')).toLowerCase();
     if (Object.prototype.hasOwnProperty.call(noteToPc, key)) {
       const value = noteToPc[key];
       if (!pcs.includes(value)) pcs.push(value);
       labels.push(noteName(value, accidental));
+    } else {
+      invalidTokens.push(token);
     }
   });
-  return { pcs, labels };
+  return { pcs, labels, tokens, invalidTokens };
 }
 
 export function positionsForPcOnString(strIdx, targetPcs, detune, fretCount = 12) {
@@ -56,11 +62,13 @@ export function findGuitarVoicings(targetPcs, { detune, accidental = 'sharp', fr
   const perString = STANDARD.map((_, si) => positionsForPcOnString(si, targetPcs, detune, fretCount));
   const results = [];
   const current = [];
+  const minRequiredNotes = Math.min(3, targetPcs.length);
 
-  function rec(si) {
+  function rec(si, minFret = null, maxFret = null, soundingCount = 0) {
+    if (soundingCount + (6 - si) < minRequiredNotes) return;
     if (si === 6) {
       const sounding = current.filter((position) => position.fret >= 0);
-      if (sounding.length < Math.min(3, targetPcs.length) || sounding.length > 6) return;
+      if (sounding.length < minRequiredNotes || sounding.length > 6) return;
       const covered = [...new Set(sounding.map((position) => position.pc))];
       if (!targetPcs.every((pitch) => covered.includes(pitch))) return;
 
@@ -90,8 +98,16 @@ export function findGuitarVoicings(targetPcs, { detune, accidental = 'sharp', fr
       return;
     }
     perString[si].forEach((position) => {
+      const nextSoundingCount = soundingCount + (position.fret >= 0 ? 1 : 0);
+      let nextMinFret = minFret;
+      let nextMaxFret = maxFret;
+      if (position.fret > 0) {
+        nextMinFret = nextMinFret === null ? position.fret : Math.min(nextMinFret, position.fret);
+        nextMaxFret = nextMaxFret === null ? position.fret : Math.max(nextMaxFret, position.fret);
+        if (nextMaxFret - nextMinFret > 4) return;
+      }
       current[si] = position;
-      rec(si + 1);
+      rec(si + 1, nextMinFret, nextMaxFret, nextSoundingCount);
     });
   }
 

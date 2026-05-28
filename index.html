@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fretboard — Note Map</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicons/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="favicons/favicon-180.png" sizes="180x180">
 </head>
 <body>
 
@@ -70,15 +74,6 @@
     </div>
   </div>
 
-  <div class="inline-voicing-tool" aria-label="Voicing finder">
-    <div class="inline-voicing-label">Voicing finder</div>
-    <div class="guitar-input-row">
-      <input class="guitar-input" id="mainGuitarPitchInput" placeholder="C E G B F#" aria-label="Pitch collection">
-      <button class="guitar-mini-btn" type="button" id="mainUseCurrentChordBtn">Use current</button>
-      <button class="guitar-mini-btn" type="button" id="mainFindVoicingsBtn">Find</button>
-    </div>
-    <div class="voicing-results compact" id="mainVoicingResults"></div>
-  </div>
 </div>
 
 <div class="chord-bar" id="chordBar">
@@ -92,7 +87,6 @@
   <button class="play-chord-btn" id="holdBtn" type="button" aria-pressed="false">Hold Off</button>
   <button class="play-chord-btn" id="releaseAllBtn" type="button" disabled>Release All</button>
   <button class="play-chord-btn save-chord-btn" id="saveChordBtn" type="button" disabled>Save</button>
-  <button class="play-chord-btn" id="exportCurrentTabBtn" type="button" disabled>Tab</button>
   <button class="clear-chord-btn" id="clearChordBtn" type="button" disabled>Clear</button>
 </div>
 
@@ -103,30 +97,48 @@
     <div class="fretboard" id="fretboard"></div>
     <div class="memory-lane" id="memoryLane"></div>
   </div>
-  <aside class="inspector" id="inspector"></aside>
+  <aside class="side-panel">
+    <div class="side-panel-tabs" role="tablist" aria-label="Right panel">
+      <button class="side-tab-btn active" id="sideInspectorTab" type="button" role="tab" aria-selected="true" aria-controls="inspector">Inspector</button>
+      <button class="side-tab-btn" id="sideVoicingsTab" type="button" role="tab" aria-selected="false" aria-controls="voicingPanel">Voicings</button>
+    </div>
+    <div class="inspector side-panel-body" id="inspector" role="tabpanel" aria-labelledby="sideInspectorTab"></div>
+    <div class="inspector side-panel-body voicing-panel" id="voicingPanel" role="tabpanel" aria-labelledby="sideVoicingsTab" hidden>
+      <div class="inline-voicing-tool" aria-label="Voicing finder">
+        <div class="inline-voicing-label">Voicing finder</div>
+        <div class="guitar-input-row">
+          <input class="guitar-input" id="mainGuitarPitchInput" placeholder="C E G B F#" aria-label="Pitch collection">
+          <button class="guitar-mini-btn" type="button" id="mainUseCurrentChordBtn">Use current</button>
+          <button class="guitar-mini-btn" type="button" id="mainFindVoicingsBtn">Find</button>
+          <button class="guitar-mini-btn clear-voicing-btn" type="button" id="mainClearVoicingsBtn" aria-label="Clear voicing finder">C</button>
+        </div>
+        <div class="voicing-results compact" id="mainVoicingResults"></div>
+      </div>
+    </div>
+  </aside>
 </div>
 
 <div class="divider"></div>
 
 <div class="legend">
   <div class="legend-item">
-    <span class="legend-chip" style="color:#e8e0d0; border-color:#3a3a3a; background:#1e1e1e;">A</span>
+    <span class="legend-chip" style="color:#e8e0d0; border-color:#3a3a3a; background:#1e1e1e;">X</span>
     Natural
   </div>
   <div class="legend-item">
-    <span class="legend-chip" style="color:#7ab8e8; border-color:#274560; background:#0d1f2e;" id="legend-acc">A♯</span>
+    <span class="legend-chip" style="color:#7ab8e8; border-color:#274560; background:#0d1f2e;">X</span>
     Accidental
   </div>
   <div class="legend-item">
-    <span class="legend-chip" style="color:#0e0e0e; border-color:#d4a017; background:#d4a017;">E</span>
+    <span class="legend-chip" style="color:#0e0e0e; border-color:#d4a017; background:#d4a017;">X</span>
     Open-string octave repeat
   </div>
   <div class="legend-item">
-    <span class="legend-chip" style="color:#7edb82; border-color:#315d34; background:#102310;">G</span>
+    <span class="legend-chip" style="color:#7edb82; border-color:#315d34; background:#102310;">X</span>
     Scale tone
   </div>
   <div class="legend-item">
-    <span class="legend-chip" style="color:#d4a017; border-color:#d4a017; background:#2a1c04;">C</span>
+    <span class="legend-chip" style="color:#d4a017; border-color:#d4a017; background:#2a1c04;">X</span>
     Scale root
   </div>
 </div>

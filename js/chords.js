@@ -62,11 +62,15 @@ export function chordQualityFromIntervals(intervals) {
 
 export function scoreChordQuality(quality, intervals, rootIsBass) {
   let score = rootIsBass ? 12 : 0;
-  if (quality && !quality.includes('(no3)')) score += 8;
-  if (intervals.includes(3) || intervals.includes(4)) score += 5;
-  if (intervals.includes(7)) score += 4;
-  if (quality.includes('maj7') || quality.includes('m7') || quality.includes('7')) score += 3;
-  if (quality.includes('[')) score += 1;
+  const hasThird = intervals.includes(3) || intervals.includes(4);
+  const hasFifth = intervals.includes(6) || intervals.includes(7) || intervals.includes(8);
+  const hasSeventh = intervals.includes(10) || intervals.includes(11);
+  const hasExtension = intervals.some((interval) => [1, 2, 5, 9].includes(interval));
+  if (quality && hasThird && !quality.includes('(no3)')) score += 8;
+  if (hasThird) score += 5;
+  if (hasFifth) score += 4;
+  if (hasSeventh) score += 3;
+  if (hasExtension) score += 1;
   return score;
 }
 
@@ -102,16 +106,19 @@ export function analyzeChord(chordEntries, { accidental = 'sharp', rootOverride 
 
 export function mudWarnings(analysis) {
   if (!analysis) return [];
+  const LOW_REGISTER_LIMIT_MIDI = 52; // E3
   const warnings = [];
-  const low = analysis.midis.filter((midi) => midi < 52);
+  const low = analysis.midis.filter((midi) => midi < LOW_REGISTER_LIMIT_MIDI);
+  let hasLowCluster = false;
   for (let i = 0; i < low.length; i += 1) {
     for (let j = i + 1; j < low.length; j += 1) {
       const distance = Math.abs(low[j] - low[i]);
-      if (distance <= 2) warnings.push('Low cluster: notes within a whole step below E3 may blur in dense mixes.');
+      if (distance <= 2) hasLowCluster = true;
     }
   }
+  if (hasLowCluster) warnings.push('Low cluster: notes within a whole step below E3 may blur in dense mixes.');
   if (low.length >= 4) warnings.push('Dense low register: four or more chord tones below E3. Consider thinning or spreading.');
-  return [...new Set(warnings)];
+  return warnings;
 }
 
 export function availableTensions(analysis) {
@@ -136,7 +143,7 @@ export function availableTensions(analysis) {
     color.push('♭13', '♯9');
   } else if (has(11) || has(3) || has(4)) stable.push('13');
 
-  if (analysis.quality.includes('7') && !analysis.quality.includes('maj7')) color.push('♭9', '♯9', '♯11', '♭13');
+  if (analysis.intervals.includes(10) && !analysis.intervals.includes(11)) color.push('♭9', '♯9', '♯11', '♭13');
   return { stable: [...new Set(stable)], color: [...new Set(color)], avoid: [...new Set(avoid)] };
 }
 

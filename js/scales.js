@@ -2,42 +2,46 @@ import { intervalFrom, pc, INTERVAL_LABELS } from './music.js';
 
 export const SCALE_GROUPS = [
   {
+    id: 'major',
     label: 'Major scale modes',
     scales: [
       { label: 'Ionian / Major', intervals: [0, 2, 4, 5, 7, 9, 11] },
       { label: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10] },
       { label: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10] },
-      { label: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11] },
+      { label: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11], tags: ['lydian'] },
       { label: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10] },
       { label: 'Aeolian / Natural Minor', intervals: [0, 2, 3, 5, 7, 8, 10] },
       { label: 'Locrian', intervals: [0, 1, 3, 5, 6, 8, 10] },
     ],
   },
   {
+    id: 'melodic-minor',
     label: 'Melodic minor modes',
     scales: [
       { label: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11] },
       { label: 'Dorian ♭2 / Phrygian ♮6', intervals: [0, 1, 3, 5, 7, 9, 10] },
-      { label: 'Lydian Augmented', intervals: [0, 2, 4, 6, 8, 9, 11] },
-      { label: 'Lydian Dominant', intervals: [0, 2, 4, 6, 7, 9, 10] },
+      { label: 'Lydian Augmented', intervals: [0, 2, 4, 6, 8, 9, 11], tags: ['lydian'] },
+      { label: 'Lydian Dominant', intervals: [0, 2, 4, 6, 7, 9, 10], tags: ['lydian'] },
       { label: 'Mixolydian ♭6', intervals: [0, 2, 4, 5, 7, 8, 10] },
       { label: 'Locrian ♮2', intervals: [0, 2, 3, 5, 6, 8, 10] },
-      { label: 'Altered / Super Locrian', intervals: [0, 1, 3, 4, 6, 8, 10] },
+      { label: 'Altered / Super Locrian', intervals: [0, 1, 3, 4, 6, 8, 10], tags: ['altered'] },
     ],
   },
   {
+    id: 'harmonic-minor',
     label: 'Harmonic minor modes',
     scales: [
       { label: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11] },
       { label: 'Locrian ♮6', intervals: [0, 1, 3, 5, 6, 9, 10] },
       { label: 'Ionian Augmented', intervals: [0, 2, 4, 5, 8, 9, 11] },
       { label: 'Dorian ♯4', intervals: [0, 2, 3, 6, 7, 9, 10] },
-      { label: 'Phrygian Dominant', intervals: [0, 1, 4, 5, 7, 8, 10] },
-      { label: 'Lydian ♯2', intervals: [0, 3, 4, 6, 7, 9, 11] },
+      { label: 'Phrygian Dominant', intervals: [0, 1, 4, 5, 7, 8, 10], tags: ['phrygian-dominant'] },
+      { label: 'Lydian ♯2', intervals: [0, 3, 4, 6, 7, 9, 11], tags: ['lydian'] },
       { label: 'Ultralocrian / Super Locrian ♭♭7', intervals: [0, 1, 3, 4, 6, 8, 9] },
     ],
   },
   {
+    id: 'symmetric-pentatonic',
     label: 'Symmetric & pentatonic',
     scales: [
       { label: 'Major Pentatonic', intervals: [0, 2, 4, 7, 9] },
@@ -50,7 +54,7 @@ export const SCALE_GROUPS = [
 ];
 
 export const SCALE_TYPES = SCALE_GROUPS.flatMap((group) =>
-  group.scales.map((scale) => ({ ...scale, group: group.label })),
+  group.scales.map((scale) => ({ ...scale, tags: scale.tags || [], group: group.label, groupId: group.id })),
 );
 
 export function scaleContains(midi, { enabled, root, typeIndex }) {
@@ -75,10 +79,10 @@ export function compatibleScales(analysis) {
 
       let score = 0;
       if (root === analysis.root) score += 8;
-      if (scale.label.includes('Lydian') && analysis.intervals.includes(6)) score += 5;
+      if (scale.tags.includes('lydian') && analysis.intervals.includes(6)) score += 5;
       if (
-        scale.label.includes('Altered') &&
-        analysis.quality.includes('7') &&
+        scale.tags.includes('altered') &&
+        analysis.intervals.includes(10) &&
         (analysis.intervals.includes(1) ||
           analysis.intervals.includes(3) ||
           analysis.intervals.includes(6) ||
@@ -86,9 +90,9 @@ export function compatibleScales(analysis) {
       ) {
         score += 5;
       }
-      if (scale.group.includes('Major') && (analysis.quality.includes('maj') || analysis.quality === '')) score += 2;
-      if (scale.group.includes('Melodic') && (analysis.quality.includes('7') || analysis.intervals.includes(6) || analysis.intervals.includes(8))) score += 3;
-      if (scale.group.includes('Harmonic') && (scale.label.includes('Phrygian Dominant') || analysis.quality.includes('dim'))) score += 2;
+      if (scale.groupId === 'major' && (analysis.intervals.includes(11) || analysis.quality === '')) score += 2;
+      if (scale.groupId === 'melodic-minor' && (analysis.intervals.includes(10) || analysis.intervals.includes(6) || analysis.intervals.includes(8))) score += 3;
+      if (scale.groupId === 'harmonic-minor' && (scale.tags.includes('phrygian-dominant') || (analysis.intervals.includes(3) && analysis.intervals.includes(6)))) score += 2;
       const missing = scale.intervals.filter((interval) => !analysis.intervals.includes(interval));
       results.push({ root, scale, score, missing });
     });

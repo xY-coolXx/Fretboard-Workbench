@@ -36,11 +36,13 @@ const state = {
   scaleTypeIndex: 0,
   holdEnabled: false,
   progression: [],
+  activeSideTab: 'inspector',
   activeInspectorTab: 'chord',
   focusedMemoryIndex: null,
   chordRootOverride: null,
   guitarInput: '',
   guitarResults: [],
+  guitarMessage: '',
 };
 
 const els = {
@@ -52,6 +54,7 @@ const els = {
   mainGuitarPitchInput: document.getElementById('mainGuitarPitchInput'),
   mainUseCurrentChord: document.getElementById('mainUseCurrentChordBtn'),
   mainFindVoicings: document.getElementById('mainFindVoicingsBtn'),
+  mainClearVoicings: document.getElementById('mainClearVoicingsBtn'),
   mainVoicingResults: document.getElementById('mainVoicingResults'),
   scaleRoot: document.getElementById('scaleRoot'),
   scaleType: document.getElementById('scaleType'),
@@ -64,12 +67,13 @@ const els = {
   hold: document.getElementById('holdBtn'),
   releaseAll: document.getElementById('releaseAllBtn'),
   saveChord: document.getElementById('saveChordBtn'),
-  exportCurrentTab: document.getElementById('exportCurrentTabBtn'),
   clearChord: document.getElementById('clearChordBtn'),
   fretboard: document.getElementById('fretboard'),
   memoryLane: document.getElementById('memoryLane'),
   inspector: document.getElementById('inspector'),
-  legendAcc: document.getElementById('legend-acc'),
+  voicingPanel: document.getElementById('voicingPanel'),
+  sideInspectorTab: document.getElementById('sideInspectorTab'),
+  sideVoicingsTab: document.getElementById('sideVoicingsTab'),
   fretCountSelect: document.getElementById('fretCountSelect'),
 };
 
@@ -176,6 +180,7 @@ function render() {
   updateReadout();
   updateChordUI();
   updateMainVoicingTool();
+  updateSidePanel();
   renderMemoryLane();
   saveState();
 }
@@ -423,6 +428,19 @@ function renderInspectorCard(kicker, main, sub = '') {
   return `<div class="detail-card"><div class="detail-kicker">${kicker}</div><div class="detail-main">${main}</div>${sub ? `<div class="detail-sub">${sub}</div>` : ''}</div>`;
 }
 
+function renderRegisterDensityCard(analysis) {
+  const sounding = analysis.midis.length;
+  const minMidi = Math.min(...analysis.midis);
+  const maxMidi = Math.max(...analysis.midis);
+  const span = maxMidi - minMidi;
+  const lowCount = analysis.midis.filter((midi) => midi < 52).length;
+  let density = 'Open';
+  if (sounding >= 5 || span <= 7) density = 'Dense';
+  else if (sounding >= 4 || span <= 12) density = 'Medium';
+  const sub = `${sounding} note${sounding === 1 ? '' : 's'} · ${span} semitone span · ${lowCount} below E3`;
+  return renderInspectorCard('Register density', density, sub);
+}
+
 function renderColorMapLegend() {
   const items = [
     ['R', 'int-root'],
@@ -441,7 +459,17 @@ function renderColorMapLegend() {
 function updateInspector() {
   const analysis = analyzeChord();
   if (!analysis) {
-    els.inspector.innerHTML = '<div class="inspector-empty">Select a chord to inspect intervals, related harmonic worlds, available tensions, motion, and register density.</div>';
+    els.inspector.innerHTML = `
+      <div class="inspector-empty">
+        <div class="inspector-empty-title">Select a chord to inspect:</div>
+        <div class="inspector-empty-options">
+          <span>Intervals</span>
+          <span>Harmonic worlds</span>
+          <span>Available tensions</span>
+          <span>Motion</span>
+          <span>Register density</span>
+        </div>
+      </div>`;
     return;
   }
 
@@ -454,6 +482,7 @@ function updateInspector() {
   if (state.activeInspectorTab === 'chord') {
     content += renderRootInterpretationControl(analysis);
     content += renderInspectorCard('Intervals', `<strong>${analysis.selectedIntervals}</strong>`, 'Selected-note functions relative to the interpreted root.');
+    content += renderRegisterDensityCard(analysis);
     content += renderColorMapLegend();
     if (warnings.length) content += renderInspectorCard('Register note', warnings.join('<br>'));
   }
@@ -493,6 +522,12 @@ function currentChordPitchText() {
 }
 
 function renderVoicingResults({ compact = false } = {}) {
+  if (state.guitarMessage) {
+    return compact
+      ? `<div class="voicing-empty">${escapeHtml(state.guitarMessage)}</div>`
+      : renderInspectorCard('Voicing finder', escapeHtml(state.guitarMessage), 'Use note names like C E G B F# or Db F Ab C.');
+  }
+
   if (!state.guitarInput && state.guitarResults.length === 0) {
     return compact
       ? '<div class="voicing-empty">Voicings appear here after selecting Find.</div>'
@@ -549,6 +584,7 @@ function wireGuitarTool() {
     input.addEventListener('input', () => {
       state.guitarInput = input.value;
       state.guitarResults = [];
+      state.guitarMessage = '';
       syncGuitarInputFields();
       updateMainVoicingTool();
     });
@@ -564,6 +600,7 @@ function wireGuitarTool() {
     useBtn.addEventListener('click', () => {
       state.guitarInput = currentChordPitchText();
       state.guitarResults = [];
+      state.guitarMessage = '';
       syncGuitarInputFields();
       updateMainVoicingTool();
       updateInspector();
@@ -590,6 +627,16 @@ function updateMainVoicingTool() {
   }
 }
 
+function updateSidePanel() {
+  const showVoicings = state.activeSideTab === 'voicings';
+  els.inspector.hidden = showVoicings;
+  els.voicingPanel.hidden = !showVoicings;
+  els.sideInspectorTab.classList.toggle('active', !showVoicings);
+  els.sideVoicingsTab.classList.toggle('active', showVoicings);
+  els.sideInspectorTab.setAttribute('aria-selected', String(!showVoicings));
+  els.sideVoicingsTab.setAttribute('aria-selected', String(showVoicings));
+}
+
 function wireVoicingLoadButtons(root) {
   if (!root) return;
   root.querySelectorAll('.load-voicing').forEach((btn) => btn.addEventListener('click', () => loadVoicing(parseInt(btn.dataset.index, 10))));
@@ -598,13 +645,28 @@ function wireVoicingLoadButtons(root) {
 function runVoicingSearch(input = null) {
   state.guitarInput = input ? input.value : state.guitarInput;
   const parsed = parsePitchCollection(state.guitarInput, state.accidental);
-  state.guitarResults = findGuitarVoicings(parsed.pcs, {
-    detune: state.detune,
-    accidental: state.accidental,
-    fretCount: state.frets,
-  });
+  state.guitarMessage = '';
+  if (parsed.tokens.length > 0 && parsed.pcs.length === 0) {
+    state.guitarResults = [];
+    state.guitarMessage = "Couldn't parse any notes. Try C E G, F# A C#, or Bb D F.";
+  } else {
+    state.guitarResults = findGuitarVoicings(parsed.pcs, {
+      detune: state.detune,
+      accidental: state.accidental,
+      fretCount: state.frets,
+    });
+  }
   updateMainVoicingTool();
   updateInspector();
+}
+
+function clearVoicingFinder() {
+  state.guitarInput = '';
+  state.guitarResults = [];
+  state.guitarMessage = '';
+  updateMainVoicingTool();
+  updateInspector();
+  if (els.mainGuitarPitchInput) els.mainGuitarPitchInput.focus();
 }
 
 function loadVoicing(index) {
@@ -621,6 +683,7 @@ function loadVoicing(index) {
   });
   validateRootOverride();
   state.activeInspectorTab = 'chord';
+  state.activeSideTab = 'inspector';
   render();
   playChord();
 }
@@ -654,6 +717,7 @@ function recallMemoryChord(index) {
   });
   state.chordRootOverride = saved.rootOverride ?? null;
   state.activeInspectorTab = 'chord';
+  state.activeSideTab = 'inspector';
   render();
   playChord();
 }
@@ -827,7 +891,6 @@ function updateChordUI() {
     els.chordInfo.classList.remove('has-notes');
     els.playChord.disabled = true;
     els.clearChord.disabled = true;
-    els.exportCurrentTab.disabled = true;
     els.saveChord.disabled = true;
     updateMainVoicingTool();
     updateInspector();
@@ -845,14 +908,12 @@ function updateChordUI() {
 
   els.playChord.disabled = count === 0;
   els.clearChord.disabled = count === 0;
-  els.exportCurrentTab.disabled = count === 0;
   els.saveChord.disabled = count === 0;
   updateMainVoicingTool();
   updateInspector();
 }
 
 function updateReadout() {
-  els.legendAcc.textContent = state.accidental === 'flat' ? 'B♭' : 'A♯';
   els.btnSharp.classList.toggle('active', state.accidental === 'sharp');
   els.btnFlat.classList.toggle('active', state.accidental === 'flat');
   els.btnSharp.setAttribute('aria-pressed', String(state.accidental === 'sharp'));
@@ -902,10 +963,20 @@ function wireStaticControls() {
   els.btnSharp.addEventListener('click', () => setAccidental('sharp'));
   els.btnFlat.addEventListener('click', () => setAccidental('flat'));
   els.resetAll.addEventListener('click', resetAll);
+  els.sideInspectorTab.addEventListener('click', () => {
+    state.activeSideTab = 'inspector';
+    updateSidePanel();
+  });
+  els.sideVoicingsTab.addEventListener('click', () => {
+    state.activeSideTab = 'voicings';
+    updateSidePanel();
+    updateMainVoicingTool();
+  });
   if (els.mainGuitarPitchInput) {
     els.mainGuitarPitchInput.addEventListener('input', () => {
       state.guitarInput = els.mainGuitarPitchInput.value;
       state.guitarResults = [];
+      state.guitarMessage = '';
       syncGuitarInputFields();
       updateMainVoicingTool();
     });
@@ -917,10 +988,12 @@ function wireStaticControls() {
     });
   }
   if (els.mainFindVoicings) els.mainFindVoicings.addEventListener('click', () => runVoicingSearch(els.mainGuitarPitchInput));
+  if (els.mainClearVoicings) els.mainClearVoicings.addEventListener('click', clearVoicingFinder);
   if (els.mainUseCurrentChord) {
     els.mainUseCurrentChord.addEventListener('click', () => {
       state.guitarInput = currentChordPitchText();
       state.guitarResults = [];
+      state.guitarMessage = '';
       updateMainVoicingTool();
       updateInspector();
     });
@@ -932,7 +1005,6 @@ function wireStaticControls() {
   });
   els.playChord.addEventListener('click', playChord);
   els.clearChord.addEventListener('click', () => clearChord({ rerender: true }));
-  els.exportCurrentTab.addEventListener('click', exportCurrentTab);
   els.hold.addEventListener('click', toggleHold);
   els.releaseAll.addEventListener('click', releaseHeld);
   els.saveChord.addEventListener('click', saveCurrentChord);
@@ -1011,3 +1083,4 @@ function loadState() {
 loadState();
 wireStaticControls();
 render();
+updateSidePanel();
