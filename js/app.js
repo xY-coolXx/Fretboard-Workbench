@@ -230,28 +230,31 @@ function buildStringControls() {
 }
 
 function buildScaleControls() {
-  if (els.scaleRoot.children.length !== 0) return;
+  // Scale type options are static — only build once
+  if (els.scaleType.children.length === 0) {
+    let scaleIndex = 0;
+    SCALE_GROUPS.forEach((group) => {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group.label;
+      group.scales.forEach((scale) => {
+        const opt = document.createElement('option');
+        opt.value = scaleIndex;
+        opt.textContent = scale.label;
+        optgroup.appendChild(opt);
+        scaleIndex += 1;
+      });
+      els.scaleType.appendChild(optgroup);
+    });
+  }
 
-  ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'].forEach((n, i) => {
+  // Root options change with the accidental preference — rebuild each time
+  els.scaleRoot.innerHTML = '';
+  for (let i = 0; i < 12; i += 1) {
     const opt = document.createElement('option');
     opt.value = i;
-    opt.textContent = n;
+    opt.textContent = noteName(i, state.accidental);
     els.scaleRoot.appendChild(opt);
-  });
-
-  let scaleIndex = 0;
-  SCALE_GROUPS.forEach((group) => {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = group.label;
-    group.scales.forEach((scale) => {
-      const opt = document.createElement('option');
-      opt.value = scaleIndex;
-      opt.textContent = scale.label;
-      optgroup.appendChild(opt);
-      scaleIndex += 1;
-    });
-    els.scaleType.appendChild(optgroup);
-  });
+  }
 }
 
 function updateScaleControls() {
@@ -262,6 +265,7 @@ function updateScaleControls() {
 
 function buildFretboard() {
   els.fretboard.innerHTML = '';
+  const analysis = analyzeChord();
 
   appendCell(els.fretboard, 'fret-num-cell', '');
   appendCell(els.fretboard, 'fret-num-cell', 'open');
@@ -297,14 +301,14 @@ function buildFretboard() {
     stringLine.className = 'nut-string-line';
     const nutBar = document.createElement('div');
     nutBar.className = 'nut-bar';
-    const openChip = createNoteChip(si, openMidiVal, openMidiVal);
+    const openChip = createNoteChip(si, openMidiVal, openMidiVal, analysis);
     nutCell.append(stringLine, nutBar, openChip);
 
     for (let f = 1; f <= FRETS; f += 1) {
       const midi = fretMidi(state.detune, si, f);
       const cell = appendCell(els.fretboard, 'fret-cell', '');
       cell.style.setProperty('--string-thickness', thickness);
-      cell.appendChild(createNoteChip(si, midi, openMidiVal));
+      cell.appendChild(createNoteChip(si, midi, openMidiVal, analysis));
     }
   }
 
@@ -313,14 +317,14 @@ function buildFretboard() {
   for (let f = 1; f <= FRETS; f += 1) appendCell(els.fretboard, 'fret-label-cell', f);
 }
 
-function createNoteChip(strIdx, midi, openMidiVal) {
+function createNoteChip(strIdx, midi, openMidiVal, analysis) {
   const note = noteName(midi, state.accidental);
   const isSelected = state.chordNotes.has(strIdx) && state.chordNotes.get(strIdx).midi === midi;
   const chip = document.createElement('button');
   chip.type = 'button';
-  chip.className = chipClass(midi, openMidiVal, isSelected);
+  chip.className = chipClass(midi, openMidiVal, isSelected, analysis);
   chip.textContent = note;
-  chip.title = selectedNoteTitle(note, midi);
+  chip.title = selectedNoteTitle(note, midi, analysis);
   chip.setAttribute('aria-label', `${note} on string ${STANDARD[strIdx].name}${isSelected ? ', selected' : ''}`);
   chip.setAttribute('aria-pressed', String(isSelected));
   if (isSelected) state.chordNotes.get(strIdx).chip = chip;
@@ -328,7 +332,7 @@ function createNoteChip(strIdx, midi, openMidiVal) {
   return chip;
 }
 
-function chipClass(midi, openMidiVal, isSelected) {
+function chipClass(midi, openMidiVal, isSelected, analysis) {
   const note = noteName(midi, state.accidental);
   const isAccidental = ACCIDENTALS.has(note);
   const isOpenStringRepeat = samePitchClass(midi, openMidiVal);
@@ -343,10 +347,8 @@ function chipClass(midi, openMidiVal, isSelected) {
     cls += isOpenStringRepeat ? ' open-repeat' : isAccidental ? ' accidental' : '';
   }
 
-  if (!scale.active && isOpenStringRepeat) cls += ' open-repeat';
   if (isSelected) {
     cls += ' selected';
-    const analysis = analyzeChord();
     if (analysis) {
       const interval = intervalFrom(analysis.root, midi);
       cls += ` ${intervalColorClass(interval)}`;
@@ -356,9 +358,8 @@ function chipClass(midi, openMidiVal, isSelected) {
   return cls;
 }
 
-function selectedNoteTitle(note, midi) {
+function selectedNoteTitle(note, midi, analysis) {
   const parts = [note];
-  const analysis = analyzeChord();
   if (analysis && chordToneSet(analysis.midis).includes(pc(midi))) {
     parts.push(`${INTERVAL_LABELS[intervalFrom(analysis.root, midi)]} of ${noteName(analysis.root, state.accidental)}`);
   }
@@ -462,7 +463,7 @@ function updateInspector() {
     else content += renderInspectorCard('Voice leading', 'Save one chord, then select the next chord to see common tones and nearest motion.');
   }
 
-  if (state.activeInspectorTab === 'guitar') content += renderGuitarTool(analysis);
+  if (state.activeInspectorTab === 'guitar') content += renderGuitarTool();
 
   els.inspector.innerHTML = `<div class="inspector-title"><div class="inspector-chord">${analysis.chordName}</div>${warnings.length ? `<div class="inspector-badge" title="${warnings.join(' ')}">density</div>` : ''}</div><div class="inspector-tabs">${tabHtml}</div><div class="detail-list">${content}</div>`;
   els.inspector.querySelectorAll('.tab-btn').forEach((btn) => {

@@ -93,5 +93,6 @@ export function compatibleScales(analysis) {
       results.push({ root, scale, score, missing });
     });
   }
+  // Top 6 by contextual fit — enough for the inspector without overwhelming it
   return results.sort((a, b) => b.score - a.score).slice(0, 6);
 }

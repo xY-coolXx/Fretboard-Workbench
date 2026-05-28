@@ -13,6 +13,7 @@ export function createGuitarSynth() {
   function releaseHeld() {
     const ctx = audioCtx;
     if (!ctx) return 0;
+    const count = heldNodes.length;
     heldNodes.forEach(({ gain, sources }) => {
       try {
         gain.gain.cancelScheduledValues(ctx.currentTime);
@@ -29,7 +30,7 @@ export function createGuitarSynth() {
       }
     });
     heldNodes = [];
-    return heldNodes.length;
+    return count;
   }
 
   function pluckNote(midi, { delayMs = 0, hold = false } = {}) {
