@@ -13,48 +13,72 @@
 </header>
 
 <div class="controls">
-  <section class="control-section">
-    <div class="controls-label">Tuning preset</div>
-    <div class="preset-row" id="presetRow"></div>
-    <div class="tuning-readout" id="tuningReadout"></div>
-  </section>
+  <div class="controls-stack">
+    <section class="control-section">
+      <div class="controls-label">Tuning preset</div>
+      <div class="preset-row" id="presetRow"></div>
+    </section>
 
-  <section class="control-section">
-    <div class="controls-label">Per-string tuning — manual offset from standard</div>
-    <div class="manual-row">
-      <div class="string-controls" id="stringControls"></div>
-      <div class="utility-controls">
-        <div class="acc-toggle" role="group" aria-label="Accidental display">
-          <button class="acc-btn active" id="btn-sharp" type="button" data-mode="sharp" title="S" aria-pressed="true">♯</button>
-          <div class="acc-divider"></div>
-          <button class="acc-btn" id="btn-flat" type="button" data-mode="flat" title="F" aria-pressed="false">♭</button>
+    <section class="control-section tuning-control-section">
+      <div class="controls-label">Per-string tuning — manual offset from standard</div>
+      <div class="manual-row">
+        <div class="string-controls" id="stringControls"></div>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <div class="controls-label">Scale highlight</div>
+      <div class="scale-row">
+        <select class="select-input" id="scaleRoot" aria-label="Scale root"></select>
+        <select class="select-input" id="scaleType" aria-label="Scale type"></select>
+        <button class="reset-all toggle-btn" id="scaleToggle" type="button" aria-pressed="false">Scale Off</button>
+        <div class="scale-readout" id="scaleReadout"></div>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <div class="controls-label">Fret count</div>
+      <div class="scale-row fret-utility-row">
+        <select class="select-input" id="fretCountSelect" aria-label="Fret count">
+          <option value="12">12</option>
+          <option value="15">15</option>
+          <option value="22">22</option>
+          <option value="24">24</option>
+        </select>
+        <div class="utility-controls">
+          <div class="acc-toggle" role="group" aria-label="Accidental display">
+            <button class="acc-btn active" id="btn-sharp" type="button" data-mode="sharp" title="S" aria-pressed="true">♯</button>
+            <div class="acc-divider"></div>
+            <button class="acc-btn" id="btn-flat" type="button" data-mode="flat" title="F" aria-pressed="false">♭</button>
+          </div>
+          <button class="reset-all" id="resetAllBtn" type="button">Reset All</button>
         </div>
-        <button class="reset-all" id="resetAllBtn" type="button">Reset All</button>
+      </div>
+    </section>
+
+    <div class="command-strip">
+      <div class="shortcut-hint">Shortcuts:
+        <kbd>C</kbd> chord mode //
+        <kbd>Space</kbd> play chord //
+        <kbd>M</kbd> save //
+        <kbd>Esc</kbd> clear //
+        <kbd>H</kbd> hold //
+        <kbd>R</kbd> release //
+        <kbd>S</kbd> sharps //
+        <kbd>F</kbd> flats
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="control-section">
-    <div class="controls-label">Scale highlight</div>
-    <div class="scale-row">
-      <select class="select-input" id="scaleRoot" aria-label="Scale root"></select>
-      <select class="select-input" id="scaleType" aria-label="Scale type"></select>
-      <button class="reset-all toggle-btn" id="scaleToggle" type="button" aria-pressed="false">Scale Off</button>
-      <div class="scale-readout" id="scaleReadout"></div>
+  <div class="inline-voicing-tool" aria-label="Voicing finder">
+    <div class="inline-voicing-label">Voicing finder</div>
+    <div class="guitar-input-row">
+      <input class="guitar-input" id="mainGuitarPitchInput" placeholder="C E G B F#" aria-label="Pitch collection">
+      <button class="guitar-mini-btn" type="button" id="mainUseCurrentChordBtn">Use current</button>
+      <button class="guitar-mini-btn" type="button" id="mainFindVoicingsBtn">Find</button>
     </div>
-  </section>
-
-  <section class="control-section">
-    <div class="controls-label">Fret count</div>
-    <div class="scale-row">
-      <select class="select-input" id="fretCountSelect" aria-label="Fret count">
-        <option value="12">12</option>
-        <option value="15">15</option>
-        <option value="22">22</option>
-        <option value="24">24</option>
-      </select>
-    </div>
-  </section>
+    <div class="voicing-results compact" id="mainVoicingResults"></div>
+  </div>
 </div>
 
 <div class="chord-bar" id="chordBar">
@@ -106,8 +130,6 @@
     Scale root
   </div>
 </div>
-
-<div class="shortcut-hint">Shortcuts: C chord mode // Space play chord // M save // Esc clear // H hold // R release // S sharps // F flats</div>
 
 <script type="module" src="js/app.js"></script>
 </body>

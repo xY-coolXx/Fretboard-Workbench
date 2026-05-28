@@ -17,7 +17,6 @@ import {
   PRESETS,
   STANDARD,
   stringOpenLabel,
-  tuningReadout,
 } from './tunings.js';
 import { findGuitarVoicings, parsePitchCollection } from './voicings.js';
 
@@ -46,11 +45,14 @@ const state = {
 
 const els = {
   presetRow: document.getElementById('presetRow'),
-  tuningReadout: document.getElementById('tuningReadout'),
   stringControls: document.getElementById('stringControls'),
   btnSharp: document.getElementById('btn-sharp'),
   btnFlat: document.getElementById('btn-flat'),
   resetAll: document.getElementById('resetAllBtn'),
+  mainGuitarPitchInput: document.getElementById('mainGuitarPitchInput'),
+  mainUseCurrentChord: document.getElementById('mainUseCurrentChordBtn'),
+  mainFindVoicings: document.getElementById('mainFindVoicingsBtn'),
+  mainVoicingResults: document.getElementById('mainVoicingResults'),
   scaleRoot: document.getElementById('scaleRoot'),
   scaleType: document.getElementById('scaleType'),
   scaleToggle: document.getElementById('scaleToggle'),
@@ -73,6 +75,10 @@ const els = {
 
 function chordEntries() {
   return [...state.chordNotes.entries()].map(([strIdx, value]) => ({ strIdx, ...value }));
+}
+
+function selectedPitchClassCount() {
+  return chordToneSet([...state.chordNotes.values()].map((value) => value.midi)).length;
 }
 
 function analyzeChord() {
@@ -169,6 +175,7 @@ function render() {
   buildFretboard();
   updateReadout();
   updateChordUI();
+  updateMainVoicingTool();
   renderMemoryLane();
   saveState();
 }
@@ -438,8 +445,9 @@ function updateInspector() {
     return;
   }
 
+  if (state.activeInspectorTab === 'guitar') state.activeInspectorTab = 'chord';
   const warnings = mudWarnings(analysis);
-  const tabs = ['chord', 'scales', 'tensions', 'motion', 'guitar'];
+  const tabs = ['chord', 'scales', 'tensions', 'motion'];
   const tabHtml = tabs.map((tab) => `<button class="tab-btn ${state.activeInspectorTab === tab ? 'active' : ''}" type="button" data-tab="${tab}" aria-pressed="${state.activeInspectorTab === tab}">${tab}</button>`).join('');
   let content = '';
 
@@ -467,8 +475,6 @@ function updateInspector() {
     else content += renderInspectorCard('Voice leading', 'Save one chord, then select the next chord to see common tones and nearest motion.');
   }
 
-  if (state.activeInspectorTab === 'guitar') content += renderGuitarTool();
-
   els.inspector.innerHTML = `<div class="inspector-title"><div class="inspector-chord">${analysis.chordName}</div>${warnings.length ? `<div class="inspector-badge" title="${warnings.join(' ')}">density</div>` : ''}</div><div class="inspector-tabs">${tabHtml}</div><div class="detail-list">${content}</div>`;
   els.inspector.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -478,7 +484,6 @@ function updateInspector() {
   });
   const rootSelect = document.getElementById('rootInterpretSelect');
   if (rootSelect) rootSelect.addEventListener('change', (e) => setChordRootOverride(e.target.value));
-  if (state.activeInspectorTab === 'guitar') wireGuitarTool();
 }
 
 function currentChordPitchText() {
@@ -487,12 +492,23 @@ function currentChordPitchText() {
   return analysis.pcs.map((pitch) => noteName(pitch, state.accidental)).join(' ');
 }
 
-function renderGuitarTool() {
-  const initial = state.guitarInput || currentChordPitchText();
-  const resultHtml = state.guitarResults.length
-    ? state.guitarResults
-        .map(
-          (voicing, i) => `
+function renderVoicingResults({ compact = false } = {}) {
+  if (!state.guitarInput && state.guitarResults.length === 0) {
+    return compact
+      ? '<div class="voicing-empty">Voicings appear here after selecting Find.</div>'
+      : renderInspectorCard('Voicing finder', 'Enter notes, then find playable shapes.', 'Use note names like C E G B F# or Db F Ab C. Octaves are optional and ignored for now.');
+  }
+
+  if (state.guitarResults.length === 0) {
+    return compact
+      ? ''
+      : renderInspectorCard('Voicing finder', 'Enter notes, then find playable shapes.', 'Use note names like C E G B F# or Db F Ab C. Octaves are optional and ignored for now.');
+  }
+
+  const visible = state.guitarResults;
+  return visible
+    .map(
+      (voicing, i) => `
         <div class="voicing-card">
           <div class="voicing-top">
             <div class="voicing-name">Voicing ${i + 1}</div>
@@ -501,9 +517,13 @@ function renderGuitarTool() {
           <div class="voicing-tab">${voicing.tab}</div>
           <div class="voicing-meta">E A D G B e · span ${voicing.span} fret${voicing.span === 1 ? '' : 's'} · notes ${voicing.notes}</div>
         </div>`,
-        )
-        .join('')
-    : renderInspectorCard('Voicing finder', 'Enter notes, then find playable shapes.', 'Use note names like C E G B F# or Db F Ab C. Octaves are optional and ignored for now.');
+    )
+    .join('');
+}
+
+function renderGuitarTool() {
+  const initial = state.guitarInput || currentChordPitchText();
+  const resultHtml = renderVoicingResults();
   return `
       <div class="guitar-tool">
         <div class="guitar-input-row">
@@ -528,27 +548,54 @@ function wireGuitarTool() {
   if (input) {
     input.addEventListener('input', () => {
       state.guitarInput = input.value;
+      state.guitarResults = [];
+      syncGuitarInputFields();
+      updateMainVoicingTool();
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        runVoicingSearch();
+        runVoicingSearch(input);
       }
     });
   }
-  if (findBtn) findBtn.addEventListener('click', runVoicingSearch);
+  if (findBtn) findBtn.addEventListener('click', () => runVoicingSearch(input));
   if (useBtn) {
     useBtn.addEventListener('click', () => {
       state.guitarInput = currentChordPitchText();
       state.guitarResults = [];
+      syncGuitarInputFields();
+      updateMainVoicingTool();
       updateInspector();
     });
   }
-  document.querySelectorAll('.load-voicing').forEach((btn) => btn.addEventListener('click', () => loadVoicing(parseInt(btn.dataset.index, 10))));
+  wireVoicingLoadButtons(els.inspector);
 }
 
-function runVoicingSearch() {
-  const input = document.getElementById('guitarPitchInput');
+function syncGuitarInputFields() {
+  if (els.mainGuitarPitchInput && els.mainGuitarPitchInput.value !== state.guitarInput) {
+    els.mainGuitarPitchInput.value = state.guitarInput;
+  }
+  const inspectorInput = document.getElementById('guitarPitchInput');
+  if (inspectorInput && inspectorInput.value !== state.guitarInput) inspectorInput.value = state.guitarInput;
+}
+
+function updateMainVoicingTool() {
+  syncGuitarInputFields();
+  if (els.mainFindVoicings) els.mainFindVoicings.classList.toggle('ready', state.guitarInput.trim().length > 0);
+  if (els.mainUseCurrentChord) els.mainUseCurrentChord.classList.toggle('ready', selectedPitchClassCount() >= 3);
+  if (els.mainVoicingResults) {
+    els.mainVoicingResults.innerHTML = renderVoicingResults({ compact: true });
+    wireVoicingLoadButtons(els.mainVoicingResults);
+  }
+}
+
+function wireVoicingLoadButtons(root) {
+  if (!root) return;
+  root.querySelectorAll('.load-voicing').forEach((btn) => btn.addEventListener('click', () => loadVoicing(parseInt(btn.dataset.index, 10))));
+}
+
+function runVoicingSearch(input = null) {
   state.guitarInput = input ? input.value : state.guitarInput;
   const parsed = parsePitchCollection(state.guitarInput, state.accidental);
   state.guitarResults = findGuitarVoicings(parsed.pcs, {
@@ -556,6 +603,7 @@ function runVoicingSearch() {
     accidental: state.accidental,
     fretCount: state.frets,
   });
+  updateMainVoicingTool();
   updateInspector();
 }
 
@@ -781,6 +829,7 @@ function updateChordUI() {
     els.clearChord.disabled = true;
     els.exportCurrentTab.disabled = true;
     els.saveChord.disabled = true;
+    updateMainVoicingTool();
     updateInspector();
     return;
   }
@@ -798,11 +847,11 @@ function updateChordUI() {
   els.clearChord.disabled = count === 0;
   els.exportCurrentTab.disabled = count === 0;
   els.saveChord.disabled = count === 0;
+  updateMainVoicingTool();
   updateInspector();
 }
 
 function updateReadout() {
-  els.tuningReadout.textContent = `${currentPresetName(state.detune)} // ${tuningReadout(state.detune, state.accidental)}`;
   els.legendAcc.textContent = state.accidental === 'flat' ? 'B♭' : 'A♯';
   els.btnSharp.classList.toggle('active', state.accidental === 'sharp');
   els.btnFlat.classList.toggle('active', state.accidental === 'flat');
@@ -853,6 +902,29 @@ function wireStaticControls() {
   els.btnSharp.addEventListener('click', () => setAccidental('sharp'));
   els.btnFlat.addEventListener('click', () => setAccidental('flat'));
   els.resetAll.addEventListener('click', resetAll);
+  if (els.mainGuitarPitchInput) {
+    els.mainGuitarPitchInput.addEventListener('input', () => {
+      state.guitarInput = els.mainGuitarPitchInput.value;
+      state.guitarResults = [];
+      syncGuitarInputFields();
+      updateMainVoicingTool();
+    });
+    els.mainGuitarPitchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runVoicingSearch(els.mainGuitarPitchInput);
+      }
+    });
+  }
+  if (els.mainFindVoicings) els.mainFindVoicings.addEventListener('click', () => runVoicingSearch(els.mainGuitarPitchInput));
+  if (els.mainUseCurrentChord) {
+    els.mainUseCurrentChord.addEventListener('click', () => {
+      state.guitarInput = currentChordPitchText();
+      state.guitarResults = [];
+      updateMainVoicingTool();
+      updateInspector();
+    });
+  }
   els.chordModeCheck.addEventListener('change', function onChange() {
     state.chordMode = this.checked;
     if (!state.chordMode) clearChord();
