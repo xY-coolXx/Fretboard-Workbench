@@ -1,13 +1,10 @@
 import { createGuitarSynth } from './audio.js';
 import {
   analyzeChord as analyzeChordModel,
-  availableTensions,
-  modalSuggestions,
   mudWarnings,
-  voiceLeadingFromPrevious,
 } from './chords.js';
 import { ACCIDENTALS, INTERVAL_LABELS, chordToneSet, intervalFrom, noteName, pc, samePitchClass } from './music.js';
-import { compatibleScales, SCALE_GROUPS, SCALE_TYPES, scaleContains as scaleContainsModel, scaleIntervalLabel } from './scales.js';
+import { SCALE_GROUPS, SCALE_TYPES, scaleContains as scaleContainsModel, scaleIntervalLabel } from './scales.js';
 import {
   currentPresetName,
   fretMidi,
@@ -19,6 +16,14 @@ import {
   stringOpenLabel,
 } from './tunings.js';
 import { findGuitarVoicings, parsePitchCollection } from './voicings.js';
+import {
+  escapeHtml,
+  renderInspectorBody,
+  renderInspectorEmpty,
+  renderInspectorShell,
+  renderInspectorTabs,
+  renderVoicingResults as renderVoicingResultsView,
+} from './inspector.js';
 
 const MARKERS = { 3: 'single', 5: 'single', 7: 'single', 9: 'single', 12: 'double', 15: 'single', 17: 'single', 19: 'single', 21: 'single', 24: 'double' };
 const THICKNESSES = ['3px', '2.5px', '2px', '1.5px', '1.2px', '1px'];
@@ -402,111 +407,25 @@ function intervalColorClass(interval, analysis) {
   return 'int-tension';
 }
 
-function renderRootInterpretationControl(analysis) {
-  const pcs = analysis.pcs.slice().sort((a, b) => a - b);
-  const options = ['<option value="auto">Auto-detect root</option>']
-    .concat(pcs.map((pitch) => `<option value="${pitch}" ${state.chordRootOverride === pitch ? 'selected' : ''}>${noteName(pitch, state.accidental)} as root</option>`))
-    .join('');
-  const sub =
-    state.chordRootOverride === null
-      ? 'Change this when your selected voicing is an inversion, slash chord, or upper-structure shape. It re-labels the harmony without moving any notes.'
-      : `Interpreting the selected notes as ${noteName(state.chordRootOverride, state.accidental)}-rooted.`;
-  return `<div class="detail-card"><div class="detail-kicker">Root interpretation</div><select class="select-input root-select" id="rootInterpretSelect" aria-label="Root interpretation">${options}</select><div class="detail-sub">${sub}</div></div>`;
-}
-
-function renderScaleWorlds(analysis) {
-  const fits = compatibleScales(analysis);
-  if (!fits.length) return renderInspectorCard('Compatible harmonic worlds', 'No strong fit', 'Try a broader chromatic or custom collection.');
-  const rows = fits
-    .map((fit) => {
-      const colors = fit.missing.length ? fit.missing.map((interval) => INTERVAL_LABELS[interval]).join(' ') : 'complete chord-tone fit';
-      return `<div class="scale-world-row"><span>${noteName(fit.root, state.accidental)} ${fit.scale.label}</span><small>${fit.scale.group} · ${colors}</small></div>`;
-    })
-    .join('');
-  return `<div class="detail-card"><div class="detail-kicker">Compatible harmonic worlds</div><div class="scale-world-list">${rows}</div></div>`;
-}
-
-function renderInspectorCard(kicker, main, sub = '') {
-  return `<div class="detail-card"><div class="detail-kicker">${kicker}</div><div class="detail-main">${main}</div>${sub ? `<div class="detail-sub">${sub}</div>` : ''}</div>`;
-}
-
-function renderRegisterDensityCard(analysis) {
-  const sounding = analysis.midis.length;
-  const minMidi = Math.min(...analysis.midis);
-  const maxMidi = Math.max(...analysis.midis);
-  const span = maxMidi - minMidi;
-  const lowCount = analysis.midis.filter((midi) => midi < 52).length;
-  let density = 'Open';
-  if (sounding >= 5 || span <= 7) density = 'Dense';
-  else if (sounding >= 4 || span <= 12) density = 'Medium';
-  const sub = `${sounding} note${sounding === 1 ? '' : 's'} · ${span} semitone span · ${lowCount} below E3`;
-  return renderInspectorCard('Register density', density, sub);
-}
-
-function renderColorMapLegend() {
-  const items = [
-    ['R', 'int-root'],
-    ['3rd', 'int-third'],
-    ['5th', 'int-fifth'],
-    ['7th', 'int-seventh'],
-    ['Tension', 'int-tension'],
-    ['Altered', 'int-altered'],
-  ];
-  const rows = items
-    .map(([label, className]) => `<div class="color-map-item"><span class="color-map-chip ${className}"></span><span>${label}</span></div>`)
-    .join('');
-  return `<div class="detail-card"><div class="detail-kicker">Color map</div><div class="color-map-legend">${rows}</div></div>`;
-}
-
 function updateInspector() {
   const analysis = analyzeChord();
   if (!analysis) {
-    els.inspector.innerHTML = `
-      <div class="inspector-empty">
-        <div class="inspector-empty-title">Select a chord to inspect:</div>
-        <div class="inspector-empty-options">
-          <span>Intervals</span>
-          <span>Harmonic worlds</span>
-          <span>Available tensions</span>
-          <span>Motion</span>
-          <span>Register density</span>
-        </div>
-      </div>`;
+    els.inspector.innerHTML = renderInspectorEmpty();
     return;
   }
 
   if (state.activeInspectorTab === 'guitar') state.activeInspectorTab = 'chord';
   const warnings = mudWarnings(analysis);
-  const tabs = ['chord', 'scales', 'tensions', 'motion'];
-  const tabHtml = tabs.map((tab) => `<button class="tab-btn ${state.activeInspectorTab === tab ? 'active' : ''}" type="button" data-tab="${tab}" aria-pressed="${state.activeInspectorTab === tab}">${tab}</button>`).join('');
-  let content = '';
+  const tabHtml = renderInspectorTabs(state.activeInspectorTab);
+  const content = renderInspectorBody(analysis, {
+    activeTab: state.activeInspectorTab,
+    accidental: state.accidental,
+    rootOverride: state.chordRootOverride,
+    warnings,
+    previous: state.progression[state.progression.length - 1] || null,
+  });
 
-  if (state.activeInspectorTab === 'chord') {
-    content += renderRootInterpretationControl(analysis);
-    content += renderInspectorCard('Intervals', `<strong>${analysis.selectedIntervals}</strong>`, 'Selected-note functions relative to the interpreted root.');
-    content += renderRegisterDensityCard(analysis);
-    content += renderColorMapLegend();
-    if (warnings.length) content += renderInspectorCard('Register note', warnings.join('<br>'));
-  }
-
-  if (state.activeInspectorTab === 'scales') content = renderScaleWorlds(analysis);
-
-  if (state.activeInspectorTab === 'tensions') {
-    const tensions = availableTensions(analysis);
-    content += renderInspectorCard('Stable', tensions.stable.join(' · ') || 'Context-dependent');
-    content += renderInspectorCard('Color / altered', tensions.color.join(' · ') || 'None obvious');
-    content += renderInspectorCard('Avoid / handle carefully', tensions.avoid.join('<br>') || 'No strong avoid tones flagged');
-  }
-
-  if (state.activeInspectorTab === 'motion') {
-    const previous = state.progression[state.progression.length - 1] || null;
-    const voiceLeading = voiceLeadingFromPrevious(analysis, previous, state.accidental);
-    content += modalSuggestions(analysis, state.accidental).map((suggestion) => renderInspectorCard('Adjacency', suggestion.title, suggestion.sub)).join('');
-    if (voiceLeading) content += renderInspectorCard(`From ${voiceLeading.previous}`, `Common: ${voiceLeading.common.join(' · ') || 'none'}`, voiceLeading.moves.join('<br>'));
-    else content += renderInspectorCard('Voice leading', 'Save one chord, then select the next chord to see common tones and nearest motion.');
-  }
-
-  els.inspector.innerHTML = `<div class="inspector-title"><div class="inspector-chord">${analysis.chordName}</div>${warnings.length ? `<div class="inspector-badge" title="${warnings.join(' ')}">density</div>` : ''}</div><div class="inspector-tabs">${tabHtml}</div><div class="detail-list">${content}</div>`;
+  els.inspector.innerHTML = renderInspectorShell(analysis, { warnings, tabHtml, content });
   els.inspector.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.activeInspectorTab = btn.dataset.tab;
@@ -524,38 +443,7 @@ function currentChordPitchText() {
 }
 
 function renderVoicingResults({ compact = false } = {}) {
-  if (state.guitarMessage) {
-    return compact
-      ? `<div class="voicing-empty">${escapeHtml(state.guitarMessage)}</div>`
-      : renderInspectorCard('Voicing finder', escapeHtml(state.guitarMessage), 'Use note names like C E G B F# or Db F Ab C.');
-  }
-
-  if (!state.guitarInput && state.guitarResults.length === 0) {
-    return compact
-      ? '<div class="voicing-empty">Voicings appear here after selecting Find.</div>'
-      : renderInspectorCard('Voicing finder', 'Enter notes, then find playable shapes.', 'Use note names like C E G B F# or Db F Ab C. Octaves are optional and ignored for now.');
-  }
-
-  if (state.guitarResults.length === 0) {
-    return compact
-      ? ''
-      : renderInspectorCard('Voicing finder', 'Enter notes, then find playable shapes.', 'Use note names like C E G B F# or Db F Ab C. Octaves are optional and ignored for now.');
-  }
-
-  const visible = state.guitarResults;
-  return visible
-    .map(
-      (voicing, i) => `
-        <div class="voicing-card">
-          <div class="voicing-top">
-            <div class="voicing-name">Voicing ${i + 1}</div>
-            <button class="guitar-mini-btn load-voicing" type="button" data-index="${i}">Load</button>
-          </div>
-          <div class="voicing-tab">${voicing.tab}</div>
-          <div class="voicing-meta">E A D G B e · span ${voicing.span} fret${voicing.span === 1 ? '' : 's'} · notes ${voicing.notes}</div>
-        </div>`,
-    )
-    .join('');
+  return renderVoicingResultsView(state, { compact });
 }
 
 function renderGuitarTool() {
@@ -572,10 +460,6 @@ function renderGuitarTool() {
         </div>
         ${resultHtml}
       </div>`;
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
 
 function wireGuitarTool() {

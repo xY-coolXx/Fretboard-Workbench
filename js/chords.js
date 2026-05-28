@@ -122,12 +122,13 @@ export function mudWarnings(analysis) {
 }
 
 export function availableTensions(analysis) {
-  if (!analysis) return { stable: [], color: [], avoid: [] };
+  if (!analysis) return { stable: [], color: [], avoid: [], altered: [] };
   const ints = analysis.intervals;
   const has = (x) => ints.includes(x);
   const stable = [];
   const color = [];
   const avoid = [];
+  const altered = [];
 
   if (!has(1)) stable.push('9');
   else color.push('♭9');
@@ -138,13 +139,34 @@ export function availableTensions(analysis) {
   } else if (has(3)) stable.push('11');
   else if (has(4)) color.push('♯11');
 
-  if (has(10) && has(4)) {
+  const isDominant = has(10) && has(4);
+  if (isDominant) {
     stable.push('13');
-    color.push('♭13', '♯9');
   } else if (has(11) || has(3) || has(4)) stable.push('13');
 
-  if (analysis.intervals.includes(10) && !analysis.intervals.includes(11)) color.push('♭9', '♯9', '♯11', '♭13');
-  return { stable: [...new Set(stable)], color: [...new Set(color)], avoid: [...new Set(avoid)] };
+  // Altered dominant tensions (♭9/♯9/♯11/♭13) belong to a dominant chord, but only
+  // suggesting them blanket-style on every plain V7 is misleading — over a clean,
+  // unaltered C7 they imply a harmonic choice the chord hasn't actually made yet.
+  // Treat them as already-available color only when the chord shows real evidence
+  // of an altered context (an alteration is already sounding). Otherwise expose them
+  // separately as an opt-in reinterpretation, so the inspector distinguishes
+  // "this is what your chord supports" from "here's where you could take it."
+  if (isDominant) {
+    const ALTERATIONS = [1, 3, 6, 8]; // ♭9, ♯9, ♯11/♭5, ♭13/♯5
+    const hasAlteration = ALTERATIONS.some((interval) => has(interval));
+    if (hasAlteration) {
+      color.push('♭9', '♯9', '♯11', '♭13');
+    } else {
+      altered.push('♭9', '♯9', '♯11', '♭13');
+    }
+  }
+
+  return {
+    stable: [...new Set(stable)],
+    color: [...new Set(color)],
+    avoid: [...new Set(avoid)],
+    altered: [...new Set(altered)],
+  };
 }
 
 export function modalSuggestions(analysis, accidental = 'sharp') {

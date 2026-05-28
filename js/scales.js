@@ -79,7 +79,13 @@ export function compatibleScales(analysis) {
 
       let score = 0;
       if (root === analysis.root) score += 8;
-      if (scale.tags.includes('lydian') && analysis.intervals.includes(6)) score += 5;
+      // A ♯11 only justifies a Lydian-family bonus when pc 6 is genuinely functioning
+      // as a raised 4th over the chord root — i.e. the chord carries a major 3rd, so
+      // the tritone reads as ♯11 rather than as the ♭5 of a diminished/altered shape.
+      // Crediting any chord that merely contains pc 6 wrongly boosts Lydian over
+      // m7♭5 and altered chords whose tritone is structural, not color.
+      const chordHasSharpEleven = analysis.intervals.includes(6) && analysis.intervals.includes(4);
+      if (scale.tags.includes('lydian') && chordHasSharpEleven && root === analysis.root) score += 5;
       if (
         scale.tags.includes('altered') &&
         analysis.intervals.includes(10) &&

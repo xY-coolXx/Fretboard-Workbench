@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { analyzeChord, chordQualityFromIntervals } from '../js/chords.js';
+import { analyzeChord, availableTensions, chordQualityFromIntervals } from '../js/chords.js';
 import { noteName, pc } from '../js/music.js';
 import { compatibleScales, SCALE_TYPES } from '../js/scales.js';
 import { findGuitarVoicings, parsePitchCollection } from '../js/voicings.js';
@@ -71,6 +71,70 @@ describe('scale matching', () => {
     const fits = compatibleScales(analysis);
 
     assert.ok(fits.some((fit) => fit.root === 0 && fit.scale.label === 'Ionian / Major'));
+  });
+});
+
+describe('available tensions', () => {
+  // C7 = C E G Bb, no alterations present.
+  const plainDominant = analyzeChord(
+    [
+      { strIdx: 0, midi: 48 }, // C
+      { strIdx: 1, midi: 52 }, // E
+      { strIdx: 2, midi: 55 }, // G
+      { strIdx: 3, midi: 58 }, // Bb
+    ],
+    { accidental: 'sharp' },
+  );
+
+  it('does not present altered tensions as available color on a plain dominant', () => {
+    const tensions = availableTensions(plainDominant);
+    // The old catch-all dumped b9/#9/#11/b13 into `color` for every dominant.
+    assert.ok(!tensions.color.includes('♭9'));
+    assert.ok(!tensions.color.includes('♯9'));
+  });
+
+  it('exposes altered tensions on a plain dominant as a separate opt-in set', () => {
+    const tensions = availableTensions(plainDominant);
+    assert.deepEqual(tensions.altered, ['♭9', '♯9', '♯11', '♭13']);
+  });
+
+  it('treats altered tensions as available color once an alteration is sounding', () => {
+    // C7b9 = C E G Bb Db — the b9 makes the altered context real.
+    const alteredDominant = analyzeChord(
+      [
+        { strIdx: 0, midi: 48 }, // C
+        { strIdx: 1, midi: 52 }, // E
+        { strIdx: 2, midi: 55 }, // G
+        { strIdx: 3, midi: 58 }, // Bb
+        { strIdx: 4, midi: 61 }, // Db (b9)
+      ],
+      { accidental: 'sharp' },
+    );
+    const tensions = availableTensions(alteredDominant);
+    assert.ok(tensions.color.includes('♭9'));
+    assert.equal(tensions.altered.length, 0);
+  });
+});
+
+describe('scale matching — lydian scoring', () => {
+  it('does not boost Lydian for a half-diminished chord whose tritone is a ♭5', () => {
+    // Cm7b5 = C Eb Gb Bb. pc 6 (Gb) is the b5, NOT a #11.
+    const halfDim = analyzeChord(
+      [
+        { strIdx: 0, midi: 48 }, // C
+        { strIdx: 1, midi: 51 }, // Eb
+        { strIdx: 2, midi: 54 }, // Gb
+        { strIdx: 3, midi: 58 }, // Bb
+      ],
+      { accidental: 'sharp' },
+    );
+    const fits = compatibleScales(halfDim);
+    const topLydian = fits.find((fit) => fit.scale.tags.includes('lydian') && fit.root === halfDim.root);
+    // A Lydian rooted on C should not be the chosen interpretation here; if it
+    // appears at all it must not carry the spurious +5 ♯11 bonus that outranked
+    // the genuinely fitting modes.
+    const topScore = fits[0].score;
+    assert.ok(!topLydian || topLydian.score < topScore);
   });
 });
 

@@ -6,9 +6,18 @@ export function createGuitarSynth() {
 
   function getAudioCtx() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // resume() returns a promise; on Safari/iOS the context can still be 'suspended'
+    // for a tick after a user gesture, which silently drops the first scheduled note.
+    // We fire-and-forget here for the synchronous callers, but pluckNote schedules
+    // every note a few ms into the future (see SCHEDULE_LOOKAHEAD) so playback lands
+    // after the context has actually started running.
     if (audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
   }
+
+  // Small lookahead so notes are never scheduled at a currentTime that hasn't begun
+  // advancing yet on a just-resumed context.
+  const SCHEDULE_LOOKAHEAD = 0.03;
 
   function releaseHeld() {
     const ctx = audioCtx;
@@ -36,7 +45,7 @@ export function createGuitarSynth() {
   function pluckNote(midi, { delayMs = 0, hold = false } = {}) {
     const ctx = getAudioCtx();
     const freq = midiToHz(midi);
-    const startTime = ctx.currentTime + delayMs / 1000;
+    const startTime = ctx.currentTime + SCHEDULE_LOOKAHEAD + delayMs / 1000;
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.001, startTime);
