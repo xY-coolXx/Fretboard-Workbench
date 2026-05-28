@@ -21,14 +21,14 @@ import {
 } from './tunings.js';
 import { findGuitarVoicings, parsePitchCollection } from './voicings.js';
 
-const FRETS = 12;
-const MARKERS = { 3: 'single', 5: 'single', 7: 'single', 9: 'single', 12: 'double' };
+const MARKERS = { 3: 'single', 5: 'single', 7: 'single', 9: 'single', 12: 'double', 15: 'single', 17: 'single', 19: 'single', 21: 'single', 24: 'double' };
 const THICKNESSES = ['3px', '2.5px', '2px', '1.5px', '1.2px', '1px'];
 
 const synth = createGuitarSynth();
 
 const state = {
   detune: [0, 0, 0, 0, 0, 0],
+  frets: 12,
   accidental: 'sharp',
   chordMode: false,
   chordNotes: new Map(),
@@ -68,6 +68,7 @@ const els = {
   memoryLane: document.getElementById('memoryLane'),
   inspector: document.getElementById('inspector'),
   legendAcc: document.getElementById('legend-acc'),
+  fretCountSelect: document.getElementById('fretCountSelect'),
 };
 
 function chordEntries() {
@@ -169,6 +170,7 @@ function render() {
   updateReadout();
   updateChordUI();
   renderMemoryLane();
+  saveState();
 }
 
 function buildPresetButtons() {
@@ -270,11 +272,11 @@ function buildFretboard() {
 
   appendCell(els.fretboard, 'fret-num-cell', '');
   appendCell(els.fretboard, 'fret-num-cell', 'open');
-  for (let f = 1; f <= FRETS; f += 1) appendCell(els.fretboard, `fret-num-cell${MARKERS[f] ? ' marker' : ''}`, f);
+  for (let f = 1; f <= state.frets; f += 1) appendCell(els.fretboard, `fret-num-cell${MARKERS[f] ? ' marker' : ''}`, f);
 
   appendCell(els.fretboard, '', '');
   appendCell(els.fretboard, 'marker-cell', '');
-  for (let f = 1; f <= FRETS; f += 1) {
+  for (let f = 1; f <= state.frets; f += 1) {
     const cell = appendCell(els.fretboard, 'marker-cell', '');
     if (MARKERS[f]) {
       const dot = document.createElement('div');
@@ -305,7 +307,7 @@ function buildFretboard() {
     const openChip = createNoteChip(si, openMidiVal, openMidiVal, analysis);
     nutCell.append(stringLine, nutBar, openChip);
 
-    for (let f = 1; f <= FRETS; f += 1) {
+    for (let f = 1; f <= state.frets; f += 1) {
       const midi = fretMidi(state.detune, si, f);
       const cell = appendCell(els.fretboard, 'fret-cell', '');
       cell.style.setProperty('--string-thickness', thickness);
@@ -315,7 +317,7 @@ function buildFretboard() {
 
   appendCell(els.fretboard, '', '');
   appendCell(els.fretboard, 'fret-label-cell', '');
-  for (let f = 1; f <= FRETS; f += 1) appendCell(els.fretboard, 'fret-label-cell', f);
+  for (let f = 1; f <= state.frets; f += 1) appendCell(els.fretboard, 'fret-label-cell', f);
 }
 
 function createNoteChip(strIdx, midi, openMidiVal, analysis) {
@@ -551,7 +553,7 @@ function runVoicingSearch() {
   state.guitarResults = findGuitarVoicings(parsed.pcs, {
     detune: state.detune,
     accidental: state.accidental,
-    fretCount: FRETS,
+    fretCount: state.frets,
   });
   updateInspector();
 }
@@ -759,6 +761,7 @@ function renderMemoryLane() {
   if (exportBtn) exportBtn.addEventListener('click', exportProgression);
   const exportTabsBtn = document.getElementById('exportTabsBtn');
   if (exportTabsBtn) exportTabsBtn.addEventListener('click', exportProgressionTabs);
+  saveState();
 }
 
 function updateChordUI() {
@@ -808,6 +811,7 @@ function updateReadout() {
   els.scaleToggle.textContent = state.scaleEnabled ? 'Scale On' : 'Scale Off';
   els.scaleToggle.setAttribute('aria-pressed', String(state.scaleEnabled));
   els.scaleReadout.textContent = state.scaleEnabled ? `${noteName(state.scaleRoot, state.accidental)} ${SCALE_TYPES[state.scaleTypeIndex].label}` : '';
+  els.fretCountSelect.value = state.frets;
 }
 
 function setAccidental(mode) {
@@ -873,6 +877,11 @@ function wireStaticControls() {
     render();
   });
 
+  els.fretCountSelect.addEventListener('change', (e) => {
+    state.frets = parseInt(e.target.value, 10);
+    render();
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
@@ -891,5 +900,41 @@ function wireStaticControls() {
   });
 }
 
+const STORAGE_KEY = 'fretboard-workbench-v1';
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      detune: state.detune,
+      frets: state.frets,
+      accidental: state.accidental,
+      scaleEnabled: state.scaleEnabled,
+      scaleRoot: state.scaleRoot,
+      scaleTypeIndex: state.scaleTypeIndex,
+      progression: state.progression,
+    }));
+  } catch (e) {
+    // Storage unavailable (private browsing, quota exceeded) — fail silently.
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved.detune) && saved.detune.length === 6) state.detune = saved.detune;
+    if ([12, 15, 22, 24].includes(saved.frets)) state.frets = saved.frets;
+    if (saved.accidental === 'sharp' || saved.accidental === 'flat') state.accidental = saved.accidental;
+    if (typeof saved.scaleEnabled === 'boolean') state.scaleEnabled = saved.scaleEnabled;
+    if (typeof saved.scaleRoot === 'number') state.scaleRoot = saved.scaleRoot;
+    if (typeof saved.scaleTypeIndex === 'number') state.scaleTypeIndex = saved.scaleTypeIndex;
+    if (Array.isArray(saved.progression)) state.progression = saved.progression;
+  } catch (e) {
+    // Corrupt or incompatible storage — start fresh.
+  }
+}
+
+loadState();
 wireStaticControls();
 render();
