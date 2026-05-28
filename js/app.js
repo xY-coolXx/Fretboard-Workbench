@@ -415,7 +415,7 @@ function renderInspectorCard(kicker, main, sub = '') {
 
 function renderColorMapLegend() {
   const items = [
-    ['Root', 'int-root'],
+    ['R', 'int-root'],
     ['3rd', 'int-third'],
     ['5th', 'int-fifth'],
     ['7th', 'int-seventh'],
@@ -874,6 +874,7 @@ function wireStaticControls() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.code === 'Space') {
