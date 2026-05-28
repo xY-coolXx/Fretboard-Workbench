@@ -363,13 +363,14 @@ function chipClass(midi, openMidiVal, isSelected, analysis) {
     cls += isOpenStringRepeat ? ' open-repeat' : isAccidental ? ' accidental' : '';
   }
 
-  if (analysis && analysis.pcs.includes(pc(midi))) {
-    const interval = intervalFrom(analysis.root, midi);
-    cls += ` ${intervalColorClass(interval, analysis)}`;
-    if (isSelected && interval === 0) cls += ' interpreted-root';
+  if (isSelected) {
+    cls += ' selected';
+    if (analysis) {
+      const interval = intervalFrom(analysis.root, midi);
+      cls += ` ${intervalColorClass(interval, analysis)}`;
+      if (interval === 0) cls += ' interpreted-root';
+    }
   }
-
-  if (isSelected) cls += ' selected';
 
   return cls;
 }
