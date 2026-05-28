@@ -363,14 +363,14 @@ function chipClass(midi, openMidiVal, isSelected, analysis) {
     cls += isOpenStringRepeat ? ' open-repeat' : isAccidental ? ' accidental' : '';
   }
 
-  if (isSelected) {
-    cls += ' selected';
-    if (analysis) {
-      const interval = intervalFrom(analysis.root, midi);
-      cls += ` ${intervalColorClass(interval)}`;
-      if (interval === 0) cls += ' interpreted-root';
-    }
+  if (analysis && analysis.pcs.includes(pc(midi))) {
+    const interval = intervalFrom(analysis.root, midi);
+    cls += ` ${intervalColorClass(interval, analysis)}`;
+    if (isSelected && interval === 0) cls += ' interpreted-root';
   }
+
+  if (isSelected) cls += ' selected';
+
   return cls;
 }
 
@@ -391,11 +391,12 @@ function appendCell(parent, className, textContent) {
   return cell;
 }
 
-function intervalColorClass(interval) {
+function intervalColorClass(interval, analysis) {
   if (interval === 0) return 'int-root';
-  if (interval === 3 || interval === 4) return 'int-third';
   if (interval === 7) return 'int-fifth';
   if (interval === 10 || interval === 11) return 'int-seventh';
+  if (interval === 3) return analysis && analysis.intervals.includes(3) ? 'int-third' : 'int-altered';
+  if (interval === 4) return analysis && analysis.intervals.includes(4) ? 'int-third' : 'int-altered';
   if (interval === 1 || interval === 6 || interval === 8) return 'int-altered';
   return 'int-tension';
 }

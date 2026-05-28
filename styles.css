@@ -494,7 +494,9 @@
   }
 
   .note-chip.out-of-scale {
-    opacity: 0.26;
+    background: rgba(20, 20, 20, 0.35);
+    border-color: rgba(58, 58, 58, 0.3);
+    color: #505050;
   }
 
   .note-chip:hover {
@@ -1006,12 +1008,12 @@
     flex: 0 0 auto;
   }
 
-  .color-map-chip.int-root { background: var(--open-note); border-color: var(--open-note); }
-  .color-map-chip.int-third { background: #8ec6f0; border-color: #315b80; }
-  .color-map-chip.int-fifth { background: #ddd; border-color: #666; }
-  .color-map-chip.int-seventh { background: #7edb82; border-color: #315d34; }
-  .color-map-chip.int-tension { background: #c3a4ff; border-color: #6c4aa0; }
-  .color-map-chip.int-altered { background: #e59a82; border-color: #9a4b36; }
+  .color-map-chip.int-root { background: #ffc400; border-color: #ffc400; }
+  .color-map-chip.int-third { background: #19b8f5; border-color: #0e8ec0; }
+  .color-map-chip.int-fifth { background: #e8e8e8; border-color: #aaa; }
+  .color-map-chip.int-seventh { background: #00dd88; border-color: #009960; }
+  .color-map-chip.int-tension { background: #b550ff; border-color: #8422cc; }
+  .color-map-chip.int-altered { background: #ff4a22; border-color: #cc2c06; }
 
   .memory-lane {
     display: flex;
@@ -1055,34 +1057,21 @@
   .memory-empty { color: var(--dim); font-size: 0.65rem; letter-spacing: 0.05em; }
   .save-chord-btn.active { border-color: var(--open-note); color: var(--open-note); }
 
-  .note-chip.int-root { background:#3a2605 !important; border-color:var(--open-note) !important; color:#ffd05a !important; box-shadow: 0 0 9px rgba(212,160,23,0.24); }
-  .note-chip.int-third { background:#102943 !important; border-color:#63a9dd !important; color:#a9dcff !important; box-shadow: 0 0 9px rgba(99,169,221,0.24); }
-  .note-chip.int-fifth { background:#303030 !important; border-color:#d7d7d7 !important; color:#f1f1f1 !important; box-shadow: 0 0 9px rgba(255,255,255,0.16); }
-  .note-chip.int-seventh { background:#123514 !important; border-color:#64c56a !important; color:#a7f0aa !important; box-shadow: 0 0 9px rgba(126,219,130,0.24); }
-  .note-chip.int-tension { background:#2d1f4a !important; border-color:#a985f0 !important; color:#d8c4ff !important; box-shadow: 0 0 9px rgba(195,164,255,0.26); }
-  .note-chip.int-altered { background:#421d12 !important; border-color:#e2795c !important; color:#ffb19c !important; box-shadow: 0 0 9px rgba(229,154,130,0.26); }
+  .note-chip.int-root    { box-shadow: 0 0 6px 3px rgba(255,196,0,0.6),   0 0 18px 4px rgba(255,196,0,0.28); }
+  .note-chip.int-third   { box-shadow: 0 0 6px 3px rgba(25,184,245,0.6),  0 0 18px 4px rgba(25,184,245,0.28); }
+  .note-chip.int-fifth   { box-shadow: 0 0 6px 3px rgba(240,240,240,0.5), 0 0 18px 4px rgba(255,255,255,0.2); }
+  .note-chip.int-seventh { box-shadow: 0 0 6px 3px rgba(0,221,136,0.6),   0 0 18px 4px rgba(0,221,136,0.28); }
+  .note-chip.int-tension { box-shadow: 0 0 6px 3px rgba(181,80,255,0.6),  0 0 18px 4px rgba(181,80,255,0.28); }
+  .note-chip.int-altered { box-shadow: 0 0 6px 3px rgba(255,74,34,0.6),   0 0 18px 4px rgba(255,74,34,0.28); }
 
 
-  /* Keep the active chord selection visually unmistakable. Interval color is shown
-     as a small underline, not by replacing the selected-note green fill. */
-  .note-chip.selected.int-root,
-  .note-chip.selected.int-third,
-  .note-chip.selected.int-fifth,
-  .note-chip.selected.int-seventh,
-  .note-chip.selected.int-tension,
-  .note-chip.selected.int-altered {
-    background: #1a3a1a !important;
-    border-color: #4caf50 !important;
-    color: #7edb82 !important;
-    opacity: 1 !important;
-  }
-
-  .note-chip.selected.int-root { box-shadow: 0 0 10px rgba(76,175,80,0.52), inset 0 -6px 0 var(--open-note); }
-  .note-chip.selected.int-third { box-shadow: 0 0 10px rgba(76,175,80,0.52), inset 0 -6px 0 #63a9dd; }
-  .note-chip.selected.int-fifth { box-shadow: 0 0 10px rgba(76,175,80,0.52), inset 0 -6px 0 #f1f1f1; }
-  .note-chip.selected.int-seventh { box-shadow: 0 0 10px rgba(76,175,80,0.52), inset 0 -6px 0 #64c56a; }
-  .note-chip.selected.int-tension { box-shadow: 0 0 10px rgba(76,175,80,0.52), inset 0 -6px 0 #a985f0; }
-  .note-chip.selected.int-altered { box-shadow: 0 0 10px rgba(76,175,80,0.52), inset 0 -6px 0 #e2795c; }
+  /* Selected chord tones: interval color on border + dark tint bg + white text + glow. */
+  .note-chip.selected.int-root    { background:#3a2605 !important; border-color:#ffc400 !important; color:#fff !important; opacity:1 !important; box-shadow: 0 0 0 1px rgba(255,196,0,0.5), 0 0 12px 4px rgba(255,196,0,0.5); }
+  .note-chip.selected.int-third   { background:#0d2540 !important; border-color:#19b8f5 !important; color:#fff !important; opacity:1 !important; box-shadow: 0 0 0 1px rgba(25,184,245,0.5),  0 0 12px 4px rgba(25,184,245,0.5); }
+  .note-chip.selected.int-fifth   { background:#282828 !important; border-color:#e8e8e8 !important; color:#fff !important; opacity:1 !important; box-shadow: 0 0 0 1px rgba(240,240,240,0.4),  0 0 12px 4px rgba(240,240,240,0.38); }
+  .note-chip.selected.int-seventh { background:#0f3018 !important; border-color:#00dd88 !important; color:#fff !important; opacity:1 !important; box-shadow: 0 0 0 1px rgba(0,221,136,0.5),   0 0 12px 4px rgba(0,221,136,0.5); }
+  .note-chip.selected.int-tension { background:#2d1f4a !important; border-color:#b550ff !important; color:#fff !important; opacity:1 !important; box-shadow: 0 0 0 1px rgba(181,80,255,0.5),  0 0 12px 4px rgba(181,80,255,0.5); }
+  .note-chip.selected.int-altered { background:#3d1a0e !important; border-color:#ff4a22 !important; color:#fff !important; opacity:1 !important; box-shadow: 0 0 0 1px rgba(255,74,34,0.5),   0 0 12px 4px rgba(255,74,34,0.5); }
 
   .root-select { width: 100%; margin-top: 2px; }
 
