@@ -229,25 +229,24 @@ function buildStringControls() {
   }
 }
 
-function buildScaleControls() {
-  // Scale type options are static — only build once
-  if (els.scaleType.children.length === 0) {
-    let scaleIndex = 0;
-    SCALE_GROUPS.forEach((group) => {
-      const optgroup = document.createElement('optgroup');
-      optgroup.label = group.label;
-      group.scales.forEach((scale) => {
-        const opt = document.createElement('option');
-        opt.value = scaleIndex;
-        opt.textContent = scale.label;
-        optgroup.appendChild(opt);
-        scaleIndex += 1;
-      });
-      els.scaleType.appendChild(optgroup);
+function buildScaleTypeOptions() {
+  if (els.scaleType.children.length !== 0) return;
+  let scaleIndex = 0;
+  SCALE_GROUPS.forEach((group) => {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = group.label;
+    group.scales.forEach((scale) => {
+      const opt = document.createElement('option');
+      opt.value = scaleIndex;
+      opt.textContent = scale.label;
+      optgroup.appendChild(opt);
+      scaleIndex += 1;
     });
-  }
+    els.scaleType.appendChild(optgroup);
+  });
+}
 
-  // Root options change with the accidental preference — rebuild each time
+function buildScaleRootOptions() {
   els.scaleRoot.innerHTML = '';
   for (let i = 0; i < 12; i += 1) {
     const opt = document.createElement('option');
@@ -258,7 +257,9 @@ function buildScaleControls() {
 }
 
 function updateScaleControls() {
-  buildScaleControls();
+  buildScaleTypeOptions();
+  buildScaleRootOptions();
+  // re-assign after buildScaleRootOptions clears the list
   els.scaleRoot.value = state.scaleRoot;
   els.scaleType.value = state.scaleTypeIndex;
 }

@@ -1,9 +1,9 @@
 import { chordToneSet, intervalFrom, noteName, pc, INTERVAL_LABELS } from './music.js';
 
 export const CHORD_TEMPLATES = [
-  { intervals: [0, 4, 7, 11, 6], quality: 'maj7[#11]' },
-  { intervals: [0, 4, 7, 10, 6], quality: '7[#11]' },
-  { intervals: [0, 4, 8, 10], quality: '7[#5]' },
+  { intervals: [0, 4, 7, 11, 6], quality: 'maj7[♯11]' },
+  { intervals: [0, 4, 7, 10, 6], quality: '7[♯11]' },
+  { intervals: [0, 4, 8, 10], quality: '7[♯5]' },
   { intervals: [0, 4, 6, 10], quality: '7[♭5]' },
   { intervals: [0, 3, 7, 10, 2], quality: 'm9' },
   { intervals: [0, 4, 7, 11, 2], quality: 'maj9' },
