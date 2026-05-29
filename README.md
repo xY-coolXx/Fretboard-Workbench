@@ -4,9 +4,9 @@
 
 Some highlights:
 
-- Custom tunings. Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
-- Highlight scales, such as D Phrygian, and the fretboard will grey out everything that doesn't belong in that pitch class. There's a whole assortment of scales in the drop-down.
-- Click notes to build chords, and the workbench analyzes them in real time (e.g., harmonic analysis, scales suggestions, tips on progressions). You can also input custom chords in the "Voicings" tab, and it will find playable guitar voicings for any pitch collection.
+- **Custom tunings.** Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
+- **Highlight scales**, such as D Phrygian, and the fretboard will grey out everything that doesn't belong in that pitch class. There's a whole assortment of scales in the drop-down.
+- Click notes to **build chords**, and the workbench analyzes them in real time (e.g., harmonic analysis, scales suggestions, tips on progressions). You can also input custom chords in the "Voicings" tab, and it will find playable guitar voicings for any pitch collection.
 
 This app is built for writing and arranging rather than tab playback (though, there is the option to export rudimentary tabs). It's not necessarily a fully-fledged music-theory tool, but tools *are* there. Guitar is not my first instrument, so this has helped speed up my writing.
 
