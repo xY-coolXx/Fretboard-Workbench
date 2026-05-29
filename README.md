@@ -1,18 +1,27 @@
 # Fretboard Workbench
 
-**Fretboard Workbench** is a browser-based compositional tool for the 6-string guitar. It runs as static files with no build steps or dependencies. 
+**Fretboard Workbench** is a browser-based compositional tool for the 6-string guitar. It runs as static files with no build steps or dependencies.
 
 <img src="assets/fretboard-workbench-screenshot.png" alt="Fretboard Workbench interface" width="900">
 
-Some highlights:
+## At a glance
 
-- **Custom tunings.** Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
-- **Highlight scales**, such as D Phrygian, and the fretboard will grey out everything that doesn't belong in that pitch class. There's a whole assortment of scales in the drop-down.
-- Click notes to **build chords**, and the workbench analyzes them in real time (e.g., harmonic analysis, scales suggestions, tips on progressions). You can also input custom chords in the "Voicings" tab, and it will find playable guitar voicings for any pitch collection.
+| What you can do | Why it is useful |
+| --- | --- |
+| **Customize tunings** | Start from presets or offset each string by semitones, then watch the fretboard update immediately. |
+| **Highlight scales** | Choose a key and mode to grey out notes outside the pitch class, from everyday major modes to more colorful options. |
+| **Build chords directly on the neck** | Click notes and get real-time harmonic analysis, scale suggestions, tensions, and voice-leading ideas. |
+| **Find playable voicings** | Type any pitch collection and let the app search for practical six-string guitar shapes. |
 
-This app is built for writing and arranging rather than tab playback (though, there is the option to export rudimentary tabs). It's not necessarily a fully-fledged music-theory tool, but tools *are* there. Guitar is not my first instrument, so this has helped speed up my writing.
+> [!NOTE]
+> This app is built for writing and arranging rather than tab playback, though it can export rudimentary tabs. It is not trying to be a fully-fledged music-theory tool; it is a fast, practical sketchpad for guitar harmony.
 
-**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes; but the coding was completely done by Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I made the decisions about aesthetic and functionality, but it is AI-built. There may be some bugs, but everything has been working smoothly for me, so far. Because it's been so useful, I thought I'd share in case it helps someone else! If you feel so inclined, please consider leaving a tip @ https://ko-fi.com/xycool! 
+Guitar is not my first instrument, so this has helped speed up my writing.
+
+> [!IMPORTANT]
+> I am a musician and composer first, with enough coding knowledge to suit my purposes. The coding was done by Codex 5.5 and Opus 4.8. I made the decisions about aesthetic and functionality, and I actively use this app as an aid, but it is AI-built. There may be some bugs, though everything has been working smoothly for me so far.
+>
+> If it helps you and you feel so inclined, tips are appreciated at https://ko-fi.com/xycool.
 
 ## Running it
 
