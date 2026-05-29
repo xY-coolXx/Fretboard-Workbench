@@ -1,8 +1,10 @@
 # Fret Composer Workbench
 
-A browser-based compositional tool for navigating the 6-string guitar fretboard. Click notes to build chords, and the workbench analyzes them in real time — naming the harmony, suggesting compatible scales, flagging available tensions, mapping voice leading between chords, and finding playable guitar voicings for any pitch collection. It runs as static files with no build step and no dependencies.
+**Fret Composer Workbench** is a browser-based compositional tool for the 6-string guitar. Highlight scales of your choice and click notes to build chords, where the workbench analyzes them in real time (e.g., harmonic analysis, compatible scales suggestions, flags for potential tensions) You can also input custom chords in the "Voicings" tab, and it will find playable guitar voicings for any pitch collection. Runs as static files with no build step or dependencies.
 
-Built for writing and arranging rather than for tab playback: the analysis leans toward how a chord *functions* and where it can *go*, with a few mix-aware touches (low-register density warnings) baked in.
+This app is built for writing and arranging rather than tab playback. It's not necessarily a fully-fledged music theory tool, but tools *are* there. It was designed with my use-case in mind, and I've found that it speeds up my writing. Guitar is not my first instrument, so this helps me navigate without having remind myself where the notes are.
+
+**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes. This app was built with the help of Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I had a say in its aesthetic and how it functions, but the code was handled by AI. There may be some bugs, but everything has been working smoothly for me, so far.
 
 ## Running it
 
@@ -10,7 +12,7 @@ Open `index.html` in any modern browser. There is no build step. Because it uses
 
 ```
 python3 -m http.server 8000
-# then visit http://localhost:8000
+# Then visit http://localhost:8000
 ```
 
 Audio uses the Web Audio API and starts on your first interaction (a one-time browser requirement for sound).
