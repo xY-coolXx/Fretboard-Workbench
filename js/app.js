@@ -27,6 +27,7 @@ import {
 
 const MARKERS = { 3: 'single', 5: 'single', 7: 'single', 9: 'single', 12: 'double', 15: 'single', 17: 'single', 19: 'single', 21: 'single', 24: 'double' };
 const THICKNESSES = ['3px', '2.5px', '2px', '1.5px', '1.2px', '1px'];
+const AUDITION_DELAYS = { slow: 2200, medium: 1500, fast: 950 };
 
 const synth = createGuitarSynth();
 
@@ -41,6 +42,12 @@ const state = {
   scaleTypeIndex: 0,
   holdEnabled: false,
   progression: [],
+  sketches: [],
+  activeSketchId: null,
+  sketchName: 'Untitled Sketch',
+  auditionRate: 'medium',
+  auditionIndex: null,
+  auditionTimer: null,
   activeSideTab: 'inspector',
   activeInspectorTab: 'chord',
   focusedMemoryIndex: null,
@@ -140,6 +147,23 @@ function playChord() {
     setTimeout(() => flashChip(chip), i * 18);
   });
   updateChordUI();
+}
+
+function cloneProgression(progression) {
+  return progression.map((chord) => ({
+    ...chord,
+    positions: (chord.positions || []).map((position) => ({ ...position })),
+    detuneSnapshot: chord.detuneSnapshot ? [...chord.detuneSnapshot] : null,
+  }));
+}
+
+function sanitizeSketchName(name) {
+  const trimmed = String(name || '').trim();
+  return trimmed || 'Untitled Sketch';
+}
+
+function nextSketchName() {
+  return `Sketch ${state.sketches.length + 1}`;
 }
 
 function handleChipClick(strIdx, midi, chip) {
@@ -584,13 +608,14 @@ function saveCurrentChord() {
   }));
   state.progression.push({ ...analysis, positions, detuneSnapshot: [...state.detune], rootOverride: state.chordRootOverride, id: Date.now() });
   state.focusedMemoryIndex = state.progression.length - 1;
+  if (!state.activeSketchId && state.sketchName === 'Untitled Sketch') state.sketchName = nextSketchName();
   renderMemoryLane();
   updateInspector();
 }
 
-function recallMemoryChord(index) {
+function loadMemoryChord(index) {
   const saved = state.progression[index];
-  if (!saved) return;
+  if (!saved) return false;
   synth.releaseHeld();
   state.focusedMemoryIndex = index;
   state.chordMode = true;
@@ -605,10 +630,86 @@ function recallMemoryChord(index) {
   state.activeInspectorTab = 'chord';
   state.activeSideTab = 'inspector';
   render();
-  playChord();
+  return true;
+}
+
+function recallMemoryChord(index) {
+  stopAudition({ rerender: false, release: true });
+  if (loadMemoryChord(index)) playChord();
+}
+
+function stopAudition({ rerender = true, release = true } = {}) {
+  if (state.auditionTimer) clearTimeout(state.auditionTimer);
+  state.auditionTimer = null;
+  state.auditionIndex = null;
+  if (release) synth.releaseHeld();
+  if (rerender) {
+    renderMemoryLane();
+    updateChordUI();
+  }
+}
+
+function playAuditionStep(index = 0) {
+  if (index >= state.progression.length) {
+    stopAudition({ release: false });
+    return;
+  }
+  state.auditionIndex = index;
+  if (loadMemoryChord(index)) playChord();
+  state.auditionTimer = setTimeout(() => playAuditionStep(index + 1), AUDITION_DELAYS[state.auditionRate] || AUDITION_DELAYS.medium);
+}
+
+function startAudition() {
+  if (state.progression.length === 0) return;
+  stopAudition({ rerender: false, release: true });
+  playAuditionStep(0);
+}
+
+function saveSketch() {
+  const name = sanitizeSketchName(state.sketchName);
+  let sketch = state.sketches.find((item) => item.id === state.activeSketchId);
+  if (!sketch) {
+    sketch = { id: Date.now(), name, progression: [], updatedAt: Date.now() };
+    state.sketches.push(sketch);
+    state.activeSketchId = sketch.id;
+  }
+  sketch.name = name;
+  sketch.progression = cloneProgression(state.progression);
+  sketch.updatedAt = Date.now();
+  renderMemoryLane();
+  saveState();
+}
+
+function loadSketch(id) {
+  const sketch = state.sketches.find((item) => item.id === id);
+  if (!sketch) return;
+  stopAudition({ rerender: false, release: true });
+  state.activeSketchId = sketch.id;
+  state.sketchName = sketch.name;
+  state.progression = cloneProgression(sketch.progression || []);
+  state.focusedMemoryIndex = null;
+  clearChord({ rerender: true });
+}
+
+function newSketch() {
+  stopAudition({ rerender: false, release: true });
+  state.activeSketchId = null;
+  state.sketchName = nextSketchName();
+  state.progression = [];
+  state.focusedMemoryIndex = null;
+  clearChord({ rerender: true });
+}
+
+function deleteActiveSketch() {
+  if (state.activeSketchId === null) return;
+  state.sketches = state.sketches.filter((item) => item.id !== state.activeSketchId);
+  state.activeSketchId = null;
+  renderMemoryLane();
+  saveState();
 }
 
 function deleteMemoryChord(index) {
+  if (state.auditionIndex !== null) stopAudition({ rerender: false, release: true });
   state.progression.splice(index, 1);
   if (state.focusedMemoryIndex === index) state.focusedMemoryIndex = null;
   else if (state.focusedMemoryIndex !== null && state.focusedMemoryIndex > index) state.focusedMemoryIndex -= 1;
@@ -724,7 +825,13 @@ function exportProgression() {
 }
 
 function renderMemoryLane() {
-  let html = '<div class="memory-title">Progression</div>';
+  const sketchOptions = state.sketches
+    .map((sketch) => `<option value="${sketch.id}" ${sketch.id === state.activeSketchId ? 'selected' : ''}>${escapeHtml(sketch.name)}</option>`)
+    .join('');
+  let html = `
+    <div class="memory-main-row">
+      <div class="memory-title">Progression</div>
+      <div class="memory-chips">`;
   if (state.progression.length === 0) {
     html += '<div class="memory-empty">Save chords here as a harmonic scratchpad.</div>';
   } else {
@@ -732,14 +839,56 @@ function renderMemoryLane() {
       .map(
         (ch, i) => `
         <span class="memory-chip-wrap">
-          <button class="memory-chip ${state.focusedMemoryIndex === i ? 'active' : ''}" type="button" data-index="${i}" title="Recall saved voicing">${i + 1}. ${ch.chordName}</button>
+          <button class="memory-chip ${state.focusedMemoryIndex === i ? 'active' : ''} ${state.auditionIndex === i ? 'playing' : ''}" type="button" data-index="${i}" title="Recall saved voicing">${i + 1}. ${ch.chordName}</button>
           <button class="memory-delete" type="button" data-delete-index="${i}" title="Delete saved chord" aria-label="Delete ${ch.chordName}">×</button>
         </span>`,
       )
       .join('');
-    html += '<span class="memory-actions"><button class="clear-chord-btn" type="button" id="exportMemoryBtn">Export</button><button class="clear-chord-btn" type="button" id="exportTabsBtn">Export Tabs</button><button class="clear-chord-btn" type="button" id="clearMemoryBtn">Clear Lane</button></span>';
   }
+  html += '</div>';
+  if (state.progression.length !== 0) {
+    html += `
+      <div class="memory-actions">
+        <button class="play-chord-btn" type="button" id="auditionBtn">${state.auditionIndex === null ? 'Play Progression' : 'Restart'}</button>
+        <button class="clear-chord-btn" type="button" id="stopAuditionBtn" ${state.auditionIndex === null ? 'disabled' : ''}>Stop</button>
+        <select class="memory-select compact" id="auditionRateSelect" aria-label="Progression playback speed">
+          <option value="slow" ${state.auditionRate === 'slow' ? 'selected' : ''}>Slow</option>
+          <option value="medium" ${state.auditionRate === 'medium' ? 'selected' : ''}>Medium</option>
+          <option value="fast" ${state.auditionRate === 'fast' ? 'selected' : ''}>Fast</option>
+        </select>
+        <button class="clear-chord-btn" type="button" id="exportMemoryBtn">Export</button>
+        <button class="clear-chord-btn" type="button" id="exportTabsBtn">Export Tabs</button>
+        <button class="clear-chord-btn" type="button" id="clearMemoryBtn">Clear Lane</button>
+      </div>`;
+  }
+  html += `
+    </div>
+    <div class="memory-sketchbar">
+      <input class="memory-name-input" id="sketchNameInput" value="${escapeHtml(state.sketchName)}" aria-label="Sketch name">
+      <select class="memory-select" id="sketchSelect" aria-label="Saved sketches" ${state.sketches.length ? '' : 'disabled'}>
+        <option value="">Saved sketches</option>
+        ${sketchOptions}
+      </select>
+      <button class="clear-chord-btn" type="button" id="newSketchBtn">New</button>
+      <button class="play-chord-btn" type="button" id="saveSketchBtn">Save Sketch</button>
+      <button class="clear-chord-btn" type="button" id="deleteSketchBtn" ${state.activeSketchId === null ? 'disabled' : ''}>Delete</button>
+    </div>`;
   els.memoryLane.innerHTML = html;
+  const sketchNameInput = document.getElementById('sketchNameInput');
+  if (sketchNameInput) sketchNameInput.addEventListener('input', () => { state.sketchName = sketchNameInput.value; });
+  const sketchSelect = document.getElementById('sketchSelect');
+  if (sketchSelect) {
+    sketchSelect.addEventListener('change', (e) => {
+      const id = parseInt(e.target.value, 10);
+      if (!Number.isNaN(id)) loadSketch(id);
+    });
+  }
+  const newSketchBtn = document.getElementById('newSketchBtn');
+  if (newSketchBtn) newSketchBtn.addEventListener('click', newSketch);
+  const saveSketchBtn = document.getElementById('saveSketchBtn');
+  if (saveSketchBtn) saveSketchBtn.addEventListener('click', saveSketch);
+  const deleteSketchBtn = document.getElementById('deleteSketchBtn');
+  if (deleteSketchBtn) deleteSketchBtn.addEventListener('click', deleteActiveSketch);
   els.memoryLane.querySelectorAll('.memory-chip').forEach((btn) => btn.addEventListener('click', () => recallMemoryChord(parseInt(btn.dataset.index, 10))));
   els.memoryLane.querySelectorAll('.memory-delete').forEach((btn) =>
     btn.addEventListener('click', (e) => {
@@ -750,6 +899,7 @@ function renderMemoryLane() {
   const clearBtn = document.getElementById('clearMemoryBtn');
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
+      stopAudition({ rerender: false, release: true });
       state.progression = [];
       state.focusedMemoryIndex = null;
       renderMemoryLane();
@@ -760,6 +910,17 @@ function renderMemoryLane() {
   if (exportBtn) exportBtn.addEventListener('click', exportProgression);
   const exportTabsBtn = document.getElementById('exportTabsBtn');
   if (exportTabsBtn) exportTabsBtn.addEventListener('click', exportProgressionTabs);
+  const auditionBtn = document.getElementById('auditionBtn');
+  if (auditionBtn) auditionBtn.addEventListener('click', startAudition);
+  const stopAuditionBtn = document.getElementById('stopAuditionBtn');
+  if (stopAuditionBtn) stopAuditionBtn.addEventListener('click', () => stopAudition());
+  const auditionRateSelect = document.getElementById('auditionRateSelect');
+  if (auditionRateSelect) {
+    auditionRateSelect.addEventListener('change', (e) => {
+      state.auditionRate = e.target.value;
+      saveState();
+    });
+  }
   saveState();
 }
 
@@ -943,6 +1104,10 @@ function saveState() {
       scaleRoot: state.scaleRoot,
       scaleTypeIndex: state.scaleTypeIndex,
       progression: state.progression,
+      sketches: state.sketches,
+      activeSketchId: state.activeSketchId,
+      sketchName: state.sketchName,
+      auditionRate: state.auditionRate,
     }));
   } catch (e) {
     // Storage unavailable (private browsing, quota exceeded) — fail silently.
@@ -960,7 +1125,20 @@ function loadState() {
     if (typeof saved.scaleEnabled === 'boolean') state.scaleEnabled = saved.scaleEnabled;
     if (typeof saved.scaleRoot === 'number') state.scaleRoot = saved.scaleRoot;
     if (typeof saved.scaleTypeIndex === 'number') state.scaleTypeIndex = saved.scaleTypeIndex;
-    if (Array.isArray(saved.progression)) state.progression = saved.progression;
+    if (Array.isArray(saved.progression)) state.progression = cloneProgression(saved.progression);
+    if (Array.isArray(saved.sketches)) {
+      state.sketches = saved.sketches
+        .filter((sketch) => sketch && typeof sketch.name === 'string' && Array.isArray(sketch.progression))
+        .map((sketch) => ({
+          id: typeof sketch.id === 'number' ? sketch.id : Date.now() + Math.random(),
+          name: sanitizeSketchName(sketch.name),
+          progression: cloneProgression(sketch.progression),
+          updatedAt: typeof sketch.updatedAt === 'number' ? sketch.updatedAt : 0,
+        }));
+    }
+    if (typeof saved.activeSketchId === 'number' && state.sketches.some((sketch) => sketch.id === saved.activeSketchId)) state.activeSketchId = saved.activeSketchId;
+    if (typeof saved.sketchName === 'string') state.sketchName = sanitizeSketchName(saved.sketchName);
+    if (saved.auditionRate in AUDITION_DELAYS) state.auditionRate = saved.auditionRate;
   } catch (e) {
     // Corrupt or incompatible storage — start fresh.
   }

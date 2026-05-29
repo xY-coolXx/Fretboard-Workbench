@@ -4,13 +4,15 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node tests/music.test.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri:build:linux": "tauri build --bundles deb,rpm"
   },
   "devDependencies": {
+    "@playwright/test": "^1.60.0",
     "@tauri-apps/cli": "^2.11.2"
   }
 }

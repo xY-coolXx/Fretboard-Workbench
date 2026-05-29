@@ -19,6 +19,10 @@ export const CHORD_TEMPLATES = [
   { intervals: [0, 4, 8], quality: 'aug' },
   { intervals: [0, 5, 7], quality: 'sus4' },
   { intervals: [0, 2, 7], quality: 'sus2' },
+  { intervals: [0, 5, 10], quality: '7sus4(no5)' },
+  { intervals: [0, 2, 10], quality: '7sus2(no5)' },
+  { intervals: [0, 5], quality: 'sus4(no5)' },
+  { intervals: [0, 2], quality: 'sus2(no5)' },
   { intervals: [0, 7], quality: '5' },
 ];
 
@@ -30,11 +34,34 @@ function setEq(a, b) {
   return a.length === b.length && containsAll(a, b);
 }
 
+function normalizeAmbiguousSuspensionQuality(quality, intervals) {
+  const has = (x) => intervals.includes(x);
+  const hasThird = has(3) || has(4);
+  const hasFifth = has(6) || has(7) || has(8);
+  if (hasThird || hasFifth) return quality;
+  if (has(5) && quality.includes('[11]')) return quality.replace('(no3)', 'sus4(no5)').replace('[11]', '');
+  if (has(2) && quality.includes('[9]')) return quality.replace('(no3)', 'sus2(no5)').replace('[9]', '');
+  return quality;
+}
+
 export function chordQualityFromIntervals(intervals) {
   const set = intervals.slice().sort((a, b) => a - b);
   const has = (x) => set.includes(x);
   const exact = CHORD_TEMPLATES.find((template) => setEq(set, template.intervals));
   if (exact) return exact.quality;
+
+  const hasThird = has(3) || has(4);
+  const hasFifth = has(6) || has(7) || has(8);
+  if (!hasThird && !hasFifth && has(5)) {
+    if (has(10)) return '7sus4(no5)';
+    if (has(11)) return 'maj7sus4(no5)';
+    return 'sus4(no5)';
+  }
+  if (!hasThird && !hasFifth && has(2)) {
+    if (has(10)) return '7sus2(no5)';
+    if (has(11)) return 'maj7sus2(no5)';
+    return 'sus2(no5)';
+  }
 
   let quality = '';
   if (has(4) && has(7)) quality = '';
@@ -57,7 +84,7 @@ export function chordQualityFromIntervals(intervals) {
   if (has(6) && !(has(3) && has(6) && quality.includes('dim'))) extensions.push('♯11');
   if (has(8) && !quality.includes('aug')) extensions.push('♭13');
   if (extensions.length) quality += `[${extensions.join(', ')}]`;
-  return quality;
+  return normalizeAmbiguousSuspensionQuality(quality, set);
 }
 
 export function scoreChordQuality(quality, intervals, rootIsBass) {
@@ -99,9 +126,10 @@ export function analyzeChord(chordEntries, { accidental = 'sharp', rootOverride 
   const rootName = noteName(best.root, accidental);
   const bassName = noteName(bassPc, accidental);
   const slash = best.root !== bassPc ? `/${bassName}` : '';
-  const chordName = `${rootName}${best.quality}${slash}`;
+  const quality = normalizeAmbiguousSuspensionQuality(best.quality, best.intervals);
+  const chordName = `${rootName}${quality}${slash}`;
   const selectedIntervals = midis.map((midi) => INTERVAL_LABELS[intervalFrom(best.root, midi)]).join(' ');
-  return { chordName, selectedIntervals, root: best.root, bass: bassPc, intervals: best.intervals, midis, pcs, quality: best.quality };
+  return { chordName, selectedIntervals, root: best.root, bass: bassPc, intervals: best.intervals, midis, pcs, quality };
 }
 
 export function mudWarnings(analysis) {

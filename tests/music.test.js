@@ -48,6 +48,41 @@ describe('chord analysis', () => {
     assert.equal(chordQualityFromIntervals([0, 3, 6, 10]), 'm7♭5');
     assert.equal(chordQualityFromIntervals([0, 4, 7, 10, 6]), '7[♯11]');
   });
+
+  it('treats a bare root and fourth as a suspension, not an 11th extension', () => {
+    const analysis = analyzeChord(
+      [
+        { strIdx: 0, midi: 48 },
+        { strIdx: 1, midi: 53 },
+      ],
+      { accidental: 'sharp' },
+    );
+
+    assert.equal(analysis.chordName, 'Csus4(no5)');
+    assert.equal(analysis.quality, 'sus4(no5)');
+  });
+
+  it('keeps a fourth plus flat seventh in sus territory when no third or fifth is present', () => {
+    assert.equal(chordQualityFromIntervals([0, 5, 10]), '7sus4(no5)');
+  });
+
+  it('does not let bare fourth collections fall through to bracketed 11 labels', () => {
+    assert.equal(chordQualityFromIntervals([0, 5, 9]), 'sus4(no5)');
+    assert.equal(chordQualityFromIntervals([0, 5, 11]), 'maj7sus4(no5)');
+  });
+
+  it('labels live G and C pitch classes as Gsus4(no5)', () => {
+    const analysis = analyzeChord(
+      [
+        { strIdx: 0, midi: 55 },
+        { strIdx: 1, midi: 60 },
+      ],
+      { accidental: 'sharp' },
+    );
+
+    assert.equal(analysis.chordName, 'Gsus4(no5)');
+    assert.ok(!analysis.chordName.includes('[11]'));
+  });
 });
 
 describe('scale matching', () => {

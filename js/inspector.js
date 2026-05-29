@@ -19,6 +19,10 @@ export function renderInspectorCard(kicker, main, sub = '') {
   return `<div class="detail-card"><div class="detail-kicker">${kicker}</div><div class="detail-main">${main}</div>${sub ? `<div class="detail-sub">${sub}</div>` : ''}</div>`;
 }
 
+export function renderChordName(chordName) {
+  return escapeHtml(chordName).replaceAll('(no3)', '<span class="chord-token-no3">(no3)</span>');
+}
+
 export function intervalColorClass(interval, analysis) {
   if (interval === 0) return 'int-root';
   if (interval === 7) return 'int-fifth';
@@ -135,7 +139,7 @@ export function renderInspectorTabs(activeTab) {
 }
 
 export function renderInspectorShell(analysis, { warnings, tabHtml, content }) {
-  return `<div class="inspector-title"><div class="inspector-chord">${analysis.chordName}</div>${warnings.length ? `<div class="inspector-badge" title="${warnings.join(' ')}">density</div>` : ''}</div><div class="inspector-tabs">${tabHtml}</div><div class="detail-list">${content}</div>`;
+  return `<div class="inspector-title"><div class="inspector-chord">${renderChordName(analysis.chordName)}</div>${warnings.length ? `<div class="inspector-badge" title="${warnings.join(' ')}">density</div>` : ''}</div><div class="inspector-tabs">${tabHtml}</div><div class="detail-list">${content}</div>`;
 }
 
 // Builds the full inner HTML for the inspector given the active tab and live context.
