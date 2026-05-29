@@ -1,10 +1,16 @@
-# Fret Composer Workbench
+# Fretboard Workbench
 
-**Fret Composer Workbench** is a browser-based compositional tool for the 6-string guitar. Highlight scales of your choice and click notes to build chords, where the workbench analyzes them in real time (e.g., harmonic analysis, compatible scales suggestions, flags for potential tensions) You can also input custom chords in the "Voicings" tab, and it will find playable guitar voicings for any pitch collection. Runs as static files with no build step or dependencies.
+**Fretboard Workbench** is a browser-based compositional tool for the 6-string guitar. It runs as static files with no build steps or dependencies. 
 
-This app is built for writing and arranging rather than tab playback. It's not necessarily a fully-fledged music theory tool, but tools *are* there. It was designed with my use-case in mind, and I've found that it speeds up my writing. Guitar is not my first instrument, so this helps me navigate without having remind myself where the notes are.
+Some highlights:
 
-**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes. This app was built with the help of Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I had a say in its aesthetic and how it functions, but the code was handled by AI. There may be some bugs, but everything has been working smoothly for me, so far.
+- Custom tunings. Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
+- Highlight scales, such as D Phrygian, and the fretboard will grey out everything that doesn't belong in that pitch class. There's a whole assortment of scales in the drop-down.
+- Click notes to build chords, and the workbench analyzes them in real time (e.g., harmonic analysis, scales suggestions, tips on progressions). You can also input custom chords in the "Voicings" tab, and it will find playable guitar voicings for any pitch collection.
+
+This app is built for writing and arranging rather than tab playback (though, there is the option to export rudimentary tabs). It's not necessarily a fully-fledged music-theory tool, but tools *are* there. Guitar is not my first instrument, so this has helped speed up my writing.
+
+**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes; but the coding was completely done by Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I made the decisions about aesthetic and functionality, but it is AI-built. There may be some bugs, but everything has been working smoothly for me, so far. Because it's been so useful, I thought I'd share in case it helps someone else! If you feel so inclined, please consider leaving a tip @ https://ko-fi.com/xycool. I certainly know money is tight (especially as a musician), so obviously it's not necessary -- just appreciated! :) 
 
 ## Running it
 
@@ -39,25 +45,29 @@ Tauri is configured in `src-tauri/tauri.conf.json` to embed `index.html`, `style
 ## Features
 
 ### Fretboard and tuning
-- Click any fret position to add or remove a note. Selected notes are color-coded by harmonic function (root, 3rd, 5th, 7th, tension, altered).
+- Click any fret position to add or remove a note. Selected notes are color-coded by harmonic function (root, 3rd, 5th, 7th, tension, altered [you'll see the Color Map in the Inspector panel]).
 - Per-string detuning from −12 to +12 semitones, plus presets: Standard, Drop D, D/C Standard, Drop C, Drop B, Open D, Open G. The current tuning is recognized and named, or labeled "Custom."
-- Switchable between 12 and 24 frets, and between sharp and flat spelling.
+- Switchable between 12 and 24 frets.
+- Choose sharps or flats.
+
+### Scales
+Choose your key center and then explore a whole assortment of modes. Toggle the Scale On/Off button to isolate those pitch classes on the fretboard.
 
 ### Chord inspector
 With notes selected, the inspector offers four tabs:
 
-- **Chord** — the detected chord name and the interval of each selected note relative to the interpreted root, register-density readout, a color-map legend, and any register warnings. Includes a **root-interpretation override**: when your shape is an inversion, slash chord, or upper structure, you can re-label the harmony from a chosen bass/root without moving any notes.
-- **Scales** — compatible "harmonic worlds": scales that fully contain your chord tones, ranked by contextual fit across the major, melodic-minor, harmonic-minor, and symmetric/pentatonic families, with the missing (color) tones listed for each.
+- **Chord** — the detected chord name and the interval of each selected note relative to the interpreted root, register-density readout (for fun), and a color-map legend. Includes a **root-interpretation override**: when your shape is an inversion, slash chord, or upper structure, you can re-label the harmony from a chosen bass/root without moving any notes. (Once you choose a root, it will highlight its interval on the fretboard according to the Color Map.)
+- **Scales** — compatible "harmonic worlds": scales that fully contain your chord tones, ranked by contextual fit across the major, melodic-minor, harmonic-minor, and symmetric/pentatonic families, with the missing (color) tones listed for each. Useful if you like a chord, but aren't sure what harmony you're going for. Or maybe you just need inspiration in general.
 - **Tensions** — extensions sorted into *stable*, *color*, and *avoid* categories. For a plain unaltered dominant, altered tensions (♭9/♯9/♯11/♭13) are listed separately as an opt-in reinterpretation rather than presented as already-available color, so the tool distinguishes what the chord supports from where you could take it.
-- **Motion** — modal adjacency suggestions (parallel modes, chromatic mediants, dominant reinterpretation) and, once you've saved a previous chord, the common tones and nearest-motion voice leading from it.
+- **Motion** — modal adjacency suggestions (parallel modes, chromatic mediants, dominant reinterpretation) and, once you've saved a previous chord, the common tones and nearest-motion voice leading from it. Again, just something to consider. Those who are more knowledgeable about music theory will probably ignore it, or be able to take a passing glance and move on. It's just interesting to have.
 
 ### Voicing finder
 Type a pitch collection by note name (`C E G B F#` or `Db F Ab C`; octaves optional and ignored) and the finder searches all six strings for playable shapes. Results are constrained to a four-fret span, scored for playability (penalizing wide stretches, muted inner strings, and duplicated tones; rewarding open strings and fuller voicings), de-duplicated, and shown as tab with span and note details. Any voicing can be loaded back onto the fretboard.
 
 ### Progression memory and audio
-- Save chords to a memory lane to build a progression; the Motion tab uses the most recent saved chord as the reference for voice-leading analysis.
-- Pluck chords through a lightweight synthesized guitar tone (oscillator stack plus a short pluck-noise transient), with an optional hold/release for sustained inspection.
-
+- Save chords to a memory lane to build a progression; the Motion tab (Inspector panel) uses the most recent saved chord as the reference for voice-leading analysis.
+- Pluck chords through a lightweight synthesized guitar tone (oscillator stack plus a short pluck-noise transient), with an optional hold/release for sustained inspection -- handy if you want to drone a chord and play around it.
+ 
 ## Project structure
 
 The code separates pure music theory from rendering so the theory is testable without a browser.
