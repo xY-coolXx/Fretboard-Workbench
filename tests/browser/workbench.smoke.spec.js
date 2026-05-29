@@ -28,6 +28,22 @@ test('can save a chord, audition it, and save it as a named sketch', async ({ pa
   await page.locator('#sketchNameInput').fill('Smoke Sketch');
   await page.locator('#saveSketchBtn').click();
   await expect(page.locator('#sketchSelect')).toContainText('Smoke Sketch');
+
+  await page.locator('#sketchSelect').selectOption('');
+  await expect(page.locator('.memory-chip')).toHaveCount(0);
+
+  await page.locator('#sketchSelect').selectOption({ label: 'Smoke Sketch' });
+  await expect(page.locator('.memory-chip')).toHaveCount(1);
+});
+
+test('does not restore an unsaved scratch progression after reload', async ({ page }) => {
+  await page.locator('#chordModeCheck').check({ force: true });
+  await page.locator('.note-chip').nth(0).click();
+  await page.locator('#saveChordBtn').click();
+  await expect(page.locator('.memory-chip')).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.locator('.memory-chip')).toHaveCount(0);
 });
 
 test('finds and loads a voicing from the side panel', async ({ page }) => {

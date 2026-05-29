@@ -691,13 +691,17 @@ function loadSketch(id) {
   clearChord({ rerender: true });
 }
 
-function newSketch() {
+function clearCurrentProgression({ sketchName = nextSketchName(), rerender = true } = {}) {
   stopAudition({ rerender: false, release: true });
   state.activeSketchId = null;
-  state.sketchName = nextSketchName();
+  state.sketchName = sketchName;
   state.progression = [];
   state.focusedMemoryIndex = null;
-  clearChord({ rerender: true });
+  clearChord({ rerender });
+}
+
+function newSketch() {
+  clearCurrentProgression();
 }
 
 function deleteActiveSketch() {
@@ -866,7 +870,7 @@ function renderMemoryLane() {
     <div class="memory-sketchbar">
       <input class="memory-name-input" id="sketchNameInput" value="${escapeHtml(state.sketchName)}" aria-label="Sketch name">
       <select class="memory-select" id="sketchSelect" aria-label="Saved sketches" ${state.sketches.length ? '' : 'disabled'}>
-        <option value="">Saved sketches</option>
+        <option value="" ${state.activeSketchId === null ? 'selected' : ''}>Saved sketches</option>
         ${sketchOptions}
       </select>
       <button class="clear-chord-btn" type="button" id="newSketchBtn">New</button>
@@ -879,6 +883,10 @@ function renderMemoryLane() {
   const sketchSelect = document.getElementById('sketchSelect');
   if (sketchSelect) {
     sketchSelect.addEventListener('change', (e) => {
+      if (e.target.value === '') {
+        clearCurrentProgression();
+        return;
+      }
       const id = parseInt(e.target.value, 10);
       if (!Number.isNaN(id)) loadSketch(id);
     });
@@ -899,9 +907,9 @@ function renderMemoryLane() {
   const clearBtn = document.getElementById('clearMemoryBtn');
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
-      stopAudition({ rerender: false, release: true });
       state.progression = [];
       state.focusedMemoryIndex = null;
+      stopAudition({ rerender: false, release: true });
       renderMemoryLane();
       updateInspector();
     });
@@ -1103,10 +1111,7 @@ function saveState() {
       scaleEnabled: state.scaleEnabled,
       scaleRoot: state.scaleRoot,
       scaleTypeIndex: state.scaleTypeIndex,
-      progression: state.progression,
       sketches: state.sketches,
-      activeSketchId: state.activeSketchId,
-      sketchName: state.sketchName,
       auditionRate: state.auditionRate,
     }));
   } catch (e) {
@@ -1125,7 +1130,6 @@ function loadState() {
     if (typeof saved.scaleEnabled === 'boolean') state.scaleEnabled = saved.scaleEnabled;
     if (typeof saved.scaleRoot === 'number') state.scaleRoot = saved.scaleRoot;
     if (typeof saved.scaleTypeIndex === 'number') state.scaleTypeIndex = saved.scaleTypeIndex;
-    if (Array.isArray(saved.progression)) state.progression = cloneProgression(saved.progression);
     if (Array.isArray(saved.sketches)) {
       state.sketches = saved.sketches
         .filter((sketch) => sketch && typeof sketch.name === 'string' && Array.isArray(sketch.progression))
@@ -1136,8 +1140,6 @@ function loadState() {
           updatedAt: typeof sketch.updatedAt === 'number' ? sketch.updatedAt : 0,
         }));
     }
-    if (typeof saved.activeSketchId === 'number' && state.sketches.some((sketch) => sketch.id === saved.activeSketchId)) state.activeSketchId = saved.activeSketchId;
-    if (typeof saved.sketchName === 'string') state.sketchName = sanitizeSketchName(saved.sketchName);
     if (saved.auditionRate in AUDITION_DELAYS) state.auditionRate = saved.auditionRate;
   } catch (e) {
     // Corrupt or incompatible storage — start fresh.
