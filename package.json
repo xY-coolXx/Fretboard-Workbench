@@ -4,6 +4,13 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node tests/music.test.js"
+    "test": "node tests/music.test.js",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:build:linux": "tauri build --bundles deb,rpm"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.2"
   }
 }

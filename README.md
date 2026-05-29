@@ -15,6 +15,25 @@ python3 -m http.server 8000
 
 Audio uses the Web Audio API and starts on your first interaction (a one-time browser requirement for sound).
 
+### Desktop app with Tauri
+
+The repo also includes a Tauri 2 desktop shell around the same static frontend. Install Rust and the platform prerequisites from the Tauri setup guide first, then run:
+
+```
+npm install
+npm run tauri:dev
+```
+
+To create an installer or app bundle:
+
+```
+npm run tauri:build
+```
+
+On Linux, use `npm run tauri:build:linux` to create `.deb` and `.rpm` bundles directly. On Windows, run `npm run tauri:build` from a Windows machine to create the native Windows bundle.
+
+Tauri is configured in `src-tauri/tauri.conf.json` to embed `index.html`, `styles.css`, `js/`, and `favicons/` directly, so the browser version and desktop version share the same source files.
+
 ## Features
 
 ### Fretboard and tuning

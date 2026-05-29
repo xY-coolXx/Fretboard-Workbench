@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Fretboard Workbench",
+  "version": "1.0.0",
+  "identifier": "com.fretboard.workbench",
+  "build": {
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "",
+    "frontendDist": [
+      "../index.html",
+      "../styles.css",
+      "../js",
+      "../favicons"
+    ],
+    "additionalWatchFolders": [
+      "../index.html",
+      "../styles.css",
+      "../js",
+      "../favicons"
+    ]
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Fretboard Workbench",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "../favicons/favicon-32.png",
+      "../favicons/favicon-180.png"
+    ]
+  }
+}
