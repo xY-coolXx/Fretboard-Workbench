@@ -4,7 +4,7 @@
 
 <img src="assets/fretboard-workbench-screenshot.png" alt="Fretboard Workbench interface" width="900">
 
-Some highlights:
+## Highlights
 
 - **Custom tunings.** Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
 - **Highlight scales**, such as D Phrygian, and the fretboard will grey out everything that doesn't belong in that pitch class. There's a whole assortment of scales in the drop-down.
@@ -12,7 +12,8 @@ Some highlights:
 
 This app is built for writing and arranging rather than tab playback (though, there is the option to export rudimentary tabs). It's not necessarily a fully-fledged music-theory tool, but tools *are* there. Guitar is not my first instrument, so this has helped speed up my writing.
 
-**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes; but the coding was completely done by Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I made the decisions about aesthetic and functionality, but it is AI-built. There may be some bugs, but everything has been working smoothly for me, so far. Because it's been so useful, I thought I'd share in case it helps someone else! If you feel so inclined, please consider leaving a tip @ https://ko-fi.com/xycool! 
+> [!NOTE]
+> I am a musician and a composer first, with enough coding knowledge to suit my purposes; but the coding was completely done by Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I made the decisions about aesthetic and functionality, but it is AI-built. There may be some bugs, but everything has been working smoothly for me, so far. Because it's been so useful, I thought I'd share in case it helps someone else! If you feel so inclined, please consider leaving a tip @ https://ko-fi.com/xycool! 
 
 ## Running it
 
