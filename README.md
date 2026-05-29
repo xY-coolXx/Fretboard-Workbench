@@ -2,7 +2,7 @@
 
 **Fretboard Workbench** is a browser-based compositional tool for the 6-string guitar. It runs as static files with no build steps or dependencies. 
 
-<img src="assets/Fret-Compose.png" alt="Fretboard Workbench interface" width="900">
+<img src="assets/fretboard-workbench-screenshot.png" alt="Fretboard Workbench interface" width="900">
 
 Some highlights:
 
