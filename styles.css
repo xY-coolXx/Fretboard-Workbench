@@ -454,15 +454,21 @@
   .note-chip {
     position: relative;
     z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 0.72rem;
     font-weight: 600;
+    line-height: 1;
     color: var(--natural);
     background: var(--note-bg);
     border: 1px solid var(--note-border);
     border-radius: 3px;
-    padding: 2px 5px;
+    padding: 0;
     letter-spacing: 0.03em;
-    min-width: 28px;
+    width: 30px;
+    height: 20px;
+    min-width: 30px;
     text-align: center;
     transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s, box-shadow 0.15s;
     cursor: pointer;
