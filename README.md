@@ -1,4 +1,4 @@
-# Fretboard Composer Workbench
+# Fret Composer Workbench
 
 A browser-based compositional tool for navigating the 6-string guitar fretboard. Click notes to build chords, and the workbench analyzes them in real time — naming the harmony, suggesting compatible scales, flagging available tensions, mapping voice leading between chords, and finding playable guitar voicings for any pitch collection. It runs as static files with no build step and no dependencies.
 
