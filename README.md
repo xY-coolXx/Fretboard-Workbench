@@ -4,6 +4,8 @@
 
 <img src="assets/fretboard-workbench-screenshot.png" alt="Fretboard Workbench interface" width="900">
 
+[Open Fretboard Workbench] (https://fretboard-workbench.pages.dev)
+
 ## Highlights
 
 - **Custom tunings.** Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
