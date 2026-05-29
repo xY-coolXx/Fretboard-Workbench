@@ -12,7 +12,7 @@ Some highlights:
 
 This app is built for writing and arranging rather than tab playback (though, there is the option to export rudimentary tabs). It's not necessarily a fully-fledged music-theory tool, but tools *are* there. Guitar is not my first instrument, so this has helped speed up my writing.
 
-**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes; but the coding was completely done by Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I made the decisions about aesthetic and functionality, but it is AI-built. There may be some bugs, but everything has been working smoothly for me, so far. Because it's been so useful, I thought I'd share in case it helps someone else! If you feel so inclined, please consider leaving a tip @ https://ko-fi.com/xycool. I certainly know money is tight (especially as a musician), so obviously it's not necessary -- just appreciated! :) 
+**NOTE**: I am a musician and a composer first, with enough coding knowledge to suit my purposes; but the coding was completely done by Codex 5.5 and Opus 4.8. I actively use this app as an aid, so it's tailored to my needs/interests. I made the decisions about aesthetic and functionality, but it is AI-built. There may be some bugs, but everything has been working smoothly for me, so far. Because it's been so useful, I thought I'd share in case it helps someone else! If you feel so inclined, please consider leaving a tip @ https://ko-fi.com/xycool! 
 
 ## Running it
 
