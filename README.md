@@ -2,6 +2,8 @@
 
 **Fretboard Workbench** is a browser-based compositional tool for the 6-string guitar. It runs as static files with no build steps or dependencies. 
 
+<img src="assets/Fret-Compose.png" alt="Fretboard Workbench interface" width="900">
+
 Some highlights:
 
 - **Custom tunings.** Want to test out an alternate tuning? There are some "standard" presets, but you can customize how you like, and the fretboard will update accordingly. It can go down 12 semitones, which is far greater than you'll go; but, hey, the option is there. 
