@@ -677,7 +677,6 @@ function saveSketch() {
   sketch.progression = cloneProgression(state.progression);
   sketch.updatedAt = Date.now();
   renderMemoryLane();
-  saveState();
 }
 
 function loadSketch(id) {
@@ -709,7 +708,6 @@ function deleteActiveSketch() {
   state.sketches = state.sketches.filter((item) => item.id !== state.activeSketchId);
   state.activeSketchId = null;
   renderMemoryLane();
-  saveState();
 }
 
 function deleteMemoryChord(index) {
@@ -1111,7 +1109,6 @@ function saveState() {
       scaleEnabled: state.scaleEnabled,
       scaleRoot: state.scaleRoot,
       scaleTypeIndex: state.scaleTypeIndex,
-      sketches: state.sketches,
       auditionRate: state.auditionRate,
     }));
   } catch (e) {
@@ -1130,16 +1127,6 @@ function loadState() {
     if (typeof saved.scaleEnabled === 'boolean') state.scaleEnabled = saved.scaleEnabled;
     if (typeof saved.scaleRoot === 'number') state.scaleRoot = saved.scaleRoot;
     if (typeof saved.scaleTypeIndex === 'number') state.scaleTypeIndex = saved.scaleTypeIndex;
-    if (Array.isArray(saved.sketches)) {
-      state.sketches = saved.sketches
-        .filter((sketch) => sketch && typeof sketch.name === 'string' && Array.isArray(sketch.progression))
-        .map((sketch) => ({
-          id: typeof sketch.id === 'number' ? sketch.id : Date.now() + Math.random(),
-          name: sanitizeSketchName(sketch.name),
-          progression: cloneProgression(sketch.progression),
-          updatedAt: typeof sketch.updatedAt === 'number' ? sketch.updatedAt : 0,
-        }));
-    }
     if (saved.auditionRate in AUDITION_DELAYS) state.auditionRate = saved.auditionRate;
   } catch (e) {
     // Corrupt or incompatible storage — start fresh.

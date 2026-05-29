@@ -34,6 +34,10 @@ test('can save a chord, audition it, and save it as a named sketch', async ({ pa
 
   await page.locator('#sketchSelect').selectOption({ label: 'Smoke Sketch' });
   await expect(page.locator('.memory-chip')).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.locator('#sketchSelect')).not.toContainText('Smoke Sketch');
+  await expect(page.locator('#sketchNameInput')).not.toHaveValue('Smoke Sketch');
 });
 
 test('does not restore an unsaved scratch progression after reload', async ({ page }) => {
@@ -44,6 +48,23 @@ test('does not restore an unsaved scratch progression after reload', async ({ pa
 
   await page.reload();
   await expect(page.locator('.memory-chip')).toHaveCount(0);
+});
+
+test('ignores legacy persisted sketches and clears them from storage', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem('fretboard-workbench-v1', JSON.stringify({
+      sketches: [{ id: 123, name: 'Private Sketch Name', progression: [] }],
+      auditionRate: 'fast',
+    }));
+  });
+  await page.reload();
+
+  await expect(page.locator('#sketchSelect')).not.toContainText('Private Sketch Name');
+  await expect(page.locator('#sketchNameInput')).not.toHaveValue('Private Sketch Name');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('fretboard-workbench-v1')));
+  expect(stored.sketches).toBeUndefined();
+  expect(stored.auditionRate).toBe('fast');
 });
 
 test('finds and loads a voicing from the side panel', async ({ page }) => {
