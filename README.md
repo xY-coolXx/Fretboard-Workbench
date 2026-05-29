@@ -4,7 +4,7 @@
 
 <img src="assets/fretboard-workbench-screenshot.png" alt="Fretboard Workbench interface" width="900">
 
-[Open Fretboard Workbench] (https://fretboard-workbench.pages.dev)
+[Open Fretboard Workbench](https://fretboard-workbench.pages.dev)
 
 ## Highlights
 
